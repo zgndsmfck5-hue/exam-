@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a" id="themeColorMeta">
+<title>Экзамен: Защита веб-ресурсов от НСД</title>
+<style>
+  /* ============================================================
+     ТЕМЫ (тёмная / светлая)
+     ============================================================ */
+  :root{
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --radius:14px;
+    --transition:.2s ease;
+  }
+  html[data-theme="dark"]{
+    --bg1:#0b1220; --bg2:#0f172a; --bg3:#111c33;
+    --panel:#1e293b; --panel2:#243247;
+    --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#38bdf8; --accent-contrast:#04121f;
+    --ok:#22c55e; --bad:#ef4444; --warn:#f59e0b;
+    --border:#334155; --shadow:rgba(0,0,0,.4);
+    --header-bg:rgba(15,23,42,.92);
+    --explain-bg:rgba(56,189,248,.08);
+    --theory-bg:rgba(245,158,11,.07);
+    --theory-border:rgba(245,158,11,.3);
+    --input-bg:#0b1220;
+  }
+  html[data-theme="light"]{
+    --bg1:#f1f5f9; --bg2:#f8fafc; --bg3:#e2e8f0;
+    --panel:#ffffff; --panel2:#f1f5f9;
+    --text:#0f172a; --muted:#64748b;
+    --accent:#0284c7; --accent-contrast:#ffffff;
+    --ok:#16a34a; --bad:#dc2626; --warn:#d97706;
+    --border:#cbd5e1; --shadow:rgba(15,23,42,.12);
+    --header-bg:rgba(255,255,255,.92);
+    --explain-bg:rgba(2,132,199,.08);
+    --theory-bg:rgba(217,119,6,.07);
+    --theory-border:rgba(217,119,6,.3);
+    --input-bg:#e2e8f0;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{
+    margin:0;padding:0;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2) 40%,var(--bg3));
+    color:var(--text); line-height:1.5; min-height:100vh;
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior-y:contain;
+    transition:background var(--transition), color var(--transition);
+  }
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
+  header{
+    position:sticky; top:0; z-index:10;
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    background:var(--header-bg); border-bottom:1px solid var(--border);
+    padding:calc(10px + var(--safe-top)) 16px 10px;
+    transition:background var(--transition), border-color var(--transition);
+  }
+  .head-inner{
+    max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;
+    align-items:center;justify-content:space-between;
+  }
+  h1{font-size:17px;margin:0;font-weight:700;line-height:1.2}
+  h1 span{color:var(--accent)}
+  .stats{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;align-items:center}
+  .stat{
+    background:var(--panel);border:1px solid var(--border);padding:5px 9px;
+    border-radius:8px;white-space:nowrap;transition:background var(--transition)
+  }
+  .stat b{color:var(--accent)}
+  .stat.timer b{color:var(--warn);font-variant-numeric:tabular-nums}
+  .stat.timer.danger b{color:var(--bad);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  /* Переключатель темы */
+  .theme-toggle{
+    display:flex;gap:3px;background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:3px;
+  }
+  .theme-btn{
+    background:transparent;border:none;color:var(--muted);cursor:pointer;
+    width:32px;height:32px;border-radius:7px;font-size:14px;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .theme-btn.active{background:var(--accent);color:var(--accent-contrast)}
+  .theme-btn:hover{color:var(--text)}
+
+  main{max-width:1100px;margin:0 auto;padding:16px 16px calc(90px + var(--safe-bottom))}
+
+  /* ============================================================
+     ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ
+     ============================================================ */
+  .modes{
+    display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);
+    border-radius:var(--radius);padding:4px;margin-bottom:16px;
+    transition:background var(--transition)
+  }
+  .mode-btn{
+    flex:1;font:inherit;color:var(--muted);background:transparent;border:none;
+    padding:11px 8px;border-radius:11px;cursor:pointer;transition:.15s;
+    font-weight:600;font-size:14px;min-height:44px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .mode-btn.active{background:var(--accent);color:var(--accent-contrast)}
+  .mode-btn .ic{font-size:15px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  select,button{
+    font:inherit;font-size:15px;color:var(--text);background:var(--panel);
+    border:1px solid var(--border);padding:11px 16px;border-radius:11px;
+    cursor:pointer;transition:.15s;min-height:46px;
+  }
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:700}
+  button.ghost{background:transparent}
+  select{flex:1;min-width:160px}
+
+  .progress{
+    height:8px;background:var(--panel);border-radius:99px;overflow:hidden;
+    margin-bottom:18px;border:1px solid var(--border);
+  }
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+  /* ============================================================
+     КАРТОЧКИ ВОПРОСОВ
+     ============================================================ */
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:16px;animation:fade .25s ease;
+    transition:background var(--transition),border-color var(--transition);
+    box-shadow:0 1px 3px var(--shadow);
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .q-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .q-num{
+    flex:0 0 auto;background:var(--panel2);border:1px solid var(--border);
+    color:var(--accent);font-weight:700;border-radius:10px;padding:4px 11px;font-size:13px;
+  }
+  .q-text{font-weight:600;font-size:16px;line-height:1.4}
+  .q-topic{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+  .options{display:grid;gap:9px}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:11px;
+    border:1px solid var(--border);background:var(--panel2);cursor:pointer;
+    transition:.15s;min-height:48px;
+  }
+  .opt:active{transform:scale(.99)}
+  .opt input{margin-top:3px;accent-color:var(--accent);width:20px;height:20px;flex:0 0 auto}
+  .opt span{font-size:15px;line-height:1.35}
+  .opt.correct{border-color:var(--ok);background:rgba(34,197,94,.14)}
+  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.14)}
+  .opt.disabled{pointer-events:none;opacity:.9}
+  .explain{
+    margin-top:12px;padding:12px 14px;border-radius:11px;font-size:14px;
+    background:var(--explain-bg);border-left:3px solid var(--accent);display:none;
+  }
+  .explain.show{display:block}
+  .explain b{color:var(--accent)}
+  .explain.ok{border-left-color:var(--ok);background:rgba(34,197,94,.08)}
+  .explain.bad{border-left-color:var(--bad);background:rgba(239,68,68,.08)}
+  .badge{
+    display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;
+    border:1px solid var(--border);color:var(--muted);margin-left:6px;vertical-align:middle;
+  }
+  .badge.bad{color:var(--bad);border-color:var(--bad)}
+
+  /* Подсказка + теория */
+  .hint-btn{
+    margin-top:12px;width:100%;min-height:46px;font-size:14px;font-weight:600;
+    background:var(--theory-bg);border:1px solid var(--theory-border);color:var(--warn);
+    border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .hint-btn:active{transform:scale(.98)}
+  .hint-btn.open{background:rgba(245,158,11,.2)}
+  .theory{
+    margin-top:10px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.6;
+    background:var(--theory-bg);border:1px solid var(--theory-border);
+    display:none;color:var(--text);
+  }
+  .theory.show{display:block;animation:fade .25s ease}
+  .theory h4{margin:0 0 10px;font-size:14px;color:var(--warn);display:flex;align-items:center;gap:6px}
+  .theory p{margin:0 0 8px}
+  .theory ul,.theory ol{margin:6px 0 8px;padding-left:20px}
+  .theory li{margin-bottom:4px}
+  .theory code{
+    background:rgba(148,163,184,.18);padding:1px 6px;border-radius:5px;
+    font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--accent);
+  }
+  .theory .ok-line{
+    margin-top:8px;padding:8px 10px;border-radius:8px;
+    background:rgba(34,197,94,.1);border-left:3px solid var(--ok);font-size:13px;
+  }
+  .theory .warn-line{
+    margin-top:8px;padding:8px 10px;border-radius:8px;
+    background:rgba(239,68,68,.1);border-left:3px solid var(--bad);font-size:13px;
+  }
+
+  /* ============================================================
+     ФЛЕШ-КАРТОЧКИ
+     ============================================================ */
+  .flash-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .flash-counter{font-size:13px;color:var(--muted)}
+  .flash-card{width:100%;max-width:760px;perspective:1600px;cursor:pointer}
+  .flash-inner{
+    position:relative;width:100%;min-height:380px;
+    transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;
+  }
+  .flash-card.flipped .flash-inner{transform:rotateY(180deg)}
+  .flash-face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:18px;border:1px solid var(--border);padding:22px 20px;
+    display:flex;flex-direction:column;justify-content:center;
+    background:linear-gradient(160deg,var(--panel),var(--panel2));
+  }
+  .flash-front{background:linear-gradient(160deg,var(--panel),var(--panel2))}
+  .flash-back{
+    transform:rotateY(180deg);background:linear-gradient(160deg,var(--panel2),var(--panel));
+    overflow-y:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;
+  }
+  .flash-topic{
+    font-size:11px;color:var(--accent);text-transform:uppercase;
+    letter-spacing:.5px;margin-bottom:10px;font-weight:700;
+  }
+  .flash-q{font-size:19px;font-weight:700;line-height:1.4}
+  .flash-hint{margin-top:auto;padding-top:16px;font-size:12px;color:var(--muted);text-align:center}
+  .flash-a{font-size:14px;line-height:1.6}
+  .flash-a b{color:var(--ok)}
+  .flash-a .correct-line{
+    margin-top:12px;padding:10px 12px;border-radius:10px;
+    background:rgba(34,197,94,.12);border-left:3px solid var(--ok);
+    font-weight:600;font-size:14px;
+  }
+  .flash-theory-btn{
+    margin-top:14px;width:100%;min-height:44px;font-size:14px;font-weight:600;
+    background:var(--theory-bg);border:1px solid var(--theory-border);color:var(--warn);
+    border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .flash-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:760px}
+  .flash-nav button{flex:1;min-width:90px}
+
+  /* ============================================================
+     РЕЗУЛЬТАТ
+     ============================================================ */
+  .result{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    padding:22px;margin-bottom:18px;
+  }
+  .result h2{margin:0 0 6px;font-size:19px}
+  .result .score{font-size:44px;font-weight:800;color:var(--accent)}
+  .result .grade{font-size:14px;color:var(--muted);margin-bottom:12px}
+  .bar{height:10px;background:var(--input-bg);border-radius:99px;overflow:hidden;margin:10px 0;border:1px solid var(--border)}
+  .bar > div{height:100%;background:linear-gradient(90deg,var(--ok),var(--accent));width:0;transition:width .6s}
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px calc(24px + var(--safe-bottom))}
+
+  /* ============================================================
+     НИЖНЯЯ ПАНЕЛЬ (карточки)
+     ============================================================ */
+  .bottom-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 16px calc(10px + var(--safe-bottom));
+    background:var(--header-bg);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);display:none;gap:8px;
+  }
+  .bottom-bar.show{display:flex}
+  .bottom-bar button{flex:1;min-height:48px;font-weight:600}
+
+  /* ============================================================
+     МОДАЛЬНОЕ ОКНО ТЕОРИИ
+     ============================================================ */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);
+    display:none;align-items:flex-end;justify-content:center;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .modal-overlay.show{display:flex}
+  .modal{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:85vh;
+    overflow-y:auto;padding:20px 20px calc(20px + var(--safe-bottom));
+    -webkit-overflow-scrolling:touch;animation:slideUp .3s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+  .modal-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;position:sticky;top:0;background:var(--panel);
+    padding-top:4px;z-index:1;
+  }
+  .modal-head h3{margin:0;font-size:17px;color:var(--warn)}
+  .modal-close{
+    width:40px;height:40px;border-radius:50%;background:var(--panel2);
+    border:1px solid var(--border);color:var(--text);font-size:18px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+
+  /* ============================================================
+     АДАПТИВНОСТЬ
+     ============================================================ */
+  /* Планшеты и ПК: больше воздуха */
+  @media (min-width:768px){
+    main{padding:24px 24px 100px}
+    .card{padding:22px 26px}
+    .q-text{font-size:17px}
+    h1{font-size:19px}
+  }
+
+  /* ПК: двухколоночный тулбар, крупнее шрифт */
+  @media (min-width:1024px){
+    .toolbar select{flex:0 0 260px}
+    .modes{max-width:640px;margin-left:auto;margin-right:auto}
+    .flash-card{min-height:420px}
+    .flash-q{font-size:21px}
+  }
+
+  /* Мобильные: компактнее */
+  @media (max-width:600px){
+    h1{font-size:15px}
+    .head-inner{flex-direction:column;align-items:flex-start;gap:8px}
+    .stats{width:100%;justify-content:space-between}
+    .stat{font-size:11px;padding:4px 7px}
+    .mode-btn{font-size:13px;padding:10px 4px;min-height:42px}
+    .q-text{font-size:15px}
+    .card{padding:14px 14px}
+    .flash-q{font-size:17px}
+    .flash-face{padding:18px 16px}
+    .flash-inner{min-height:360px}
+    .toolbar select{flex:1 1 100%}
+    .toolbar button{flex:1 1 calc(50% - 4px)}
+  }
+
+  /* Очень маленькие экраны */
+  @media (max-width:380px){
+    .stat{font-size:10px;padding:3px 6px}
+    .q-num{font-size:12px;padding:3px 8px}
+  }
+
+  /* Уважение к prefers-reduced-motion */
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <h1>🛡️ <span id="modeTitle">Тест</span></h1>
+    <div class="stats">
+      <div class="stat">✅ <b id="answered">0</b>/<b id="total">70</b></div>
+      <div class="stat">✔️ <b id="correct">0</b></div>
+      <div class="stat">✖️ <b id="wrong">0</b></div>
+      <div class="stat timer hidden" id="timerStat">⏱ <b id="timer">30:00</b></div>
+      <div class="theme-toggle" role="group" aria-label="Тема">
+        <button class="theme-btn" data-theme-btn="light" title="Светлая">☀️</button>
+        <button class="theme-btn" data-theme-btn="dark" title="Тёмная">🌙</button>
+        <button class="theme-btn" data-theme-btn="auto" title="Системная">⚙️</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="modes">
+    <button class="mode-btn active" data-mode="test"><span class="ic">📝</span>Тест</button>
+    <button class="mode-btn" data-mode="cards"><span class="ic">🃏</span>Карточки</button>
+    <button class="mode-btn" data-mode="exam"><span class="ic">🎓</span>Экзамен</button>
+  </div>
+
+  <div id="controls" class="toolbar">
+    <select id="filter">
+      <option value="all">Все блоки</option>
+      <option value="1">1. Основы веб</option>
+      <option value="2">2. HTTP/кеш</option>
+      <option value="3">3. Linux</option>
+      <option value="4">4. БД/SQL</option>
+      <option value="5">5. Право/Nmap/DNS</option>
+      <option value="6">6. TLS/PKI</option>
+      <option value="7">7. Пентест/OWASP</option>
+      <option value="8">8. Уязвимости</option>
+    </select>
+    <button class="primary" id="checkAll">Проверить</button>
+    <button class="ghost" id="onlyWrong">Ошибки</button>
+    <button class="ghost" id="resetAll">Сброс</button>
+  </div>
+
+  <div class="progress"><div id="bar"></div></div>
+  <div id="result" class="result hidden"></div>
+
+  <div id="quiz"></div>
+  <div id="cards" class="hidden"></div>
+</main>
+
+<div class="bottom-bar" id="bottomBar">
+  <button class="ghost" id="bbPrev">← Назад</button>
+  <button class="primary" id="bbFlip">Перевернуть</button>
+  <button class="ghost" id="bbNext">Далее →</button>
+</div>
+
+<div class="modal-overlay" id="theoryModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📖 Теория</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<footer>Тест / Карточки / Экзамен · 💡 подсказка с теорией · тема ☀️/🌙/⚙️ · прогресс сохраняется</footer>
+
+<script>
+/* ============================================================
+   БАЗА ВОПРОСОВ (70) — с полной теорией
+   ============================================================ */
+const QUESTIONS = [
+  {b:1,q:"Кто инициирует запрос в модели «клиент-сервер»?",o:["Сервер","Клиент","База данных","Прокси"],a:1,
+   e:"<b>Клиент</b> инициирует запрос, сервер отвечает.",
+   theory:`<h4>💡 Клиент-сервер</h4><p><b>Клиент</b> — программа/устройство, которое отправляет запрос (браузер, мобильное приложение, curl). <b>Сервер</b> — программа, которая принимает запрос, обрабатывает и возвращает ответ.</p><ul><li><b>Клиент</b>: инициирует соединение, формирует HTTP-запрос, отображает результат.</li><li><b>Сервер</b>: слушает порт, принимает соединения, маршрутизирует запрос, вызывает приложение, возвращает ответ.</li><li><b>Приложение</b> — бизнес-логика (PHP, Python, Java, Node.js), которая формирует ответ.</li><li><b>БД</b> — хранит данные, к ней обращается приложение, а не клиент.</li><li><b>Прокси</b> — промежуточный узел (reverse proxy, forward proxy, CDN, WAF).</li></ul><p class="ok-line">Запрос всегда начинает <b>клиент</b>. Сервер не может «позвонить» клиенту первым по HTTP (кроме WebSocket/SSE после установки соединения).</p>`},
+
+  {b:1,q:"Какой веб-сервер чаще всего используют как reverse proxy и балансировщик?",o:["IIS","Nginx","Tomcat","LiteSpeed"],a:1,
+   e:"<b>Nginx</b> — стандарт для reverse proxy и балансировки.",
+   theory:`<h4>💡 Nginx как reverse proxy</h4><p><b>Nginx</b> — высокопроизводительный веб-сервер и reverse proxy. Работает по событийной модели (epoll/kqueue), держит десятки тысяч соединений.</p><ul><li><b>Reverse proxy</b>: принимает запросы из интернета, перенаправляет на внутренние серверы приложений.</li><li><b>Балансировка</b>: round-robin, least_conn, ip_hash, weight.</li><li><b>TLS-терминация</b>: расшифровка HTTPS на Nginx, внутри — HTTP.</li><li><b>Статика</b>: отдаёт файлы быстрее приложения.</li><li><b>Безопасность</b>: скрывает внутреннюю топологию, rate limiting, WAF-модули.</li></ul><p><b>Другие:</b> Apache (модульный, .htaccess), IIS (Windows, AD-интеграция), Tomcat (сервлет-контейнер Java), LiteSpeed (совместим с Apache, быстрый).</p>`},
+
+  {b:1,q:"Какая архитектура предполагает независимые сервисы с собственными БД?",o:["Монолитная","Трехзвенная","Микросервисная","Клиент-серверная"],a:2,
+   e:"<b>Микросервисы</b> — независимые сервисы, каждый со своей БД.",
+   theory:`<h4>💡 Архитектуры веб-приложений</h4><ul><li><b>Монолит</b> — единый код и развёртывание. Просто, но сложно масштабировать и обновлять.</li><li><b>Трехзвенная</b> — клиент → сервер приложений → СУБД. Разделение представления, логики и данных.</li><li><b>Микросервисы</b> — набор независимых сервисов, у каждого своя БД и API. Гибкое масштабирование, но сложнее безопасность (много точек входа, service-to-service аутентификация).</li></ul><p class="warn-line">В микросервисах критично: mTLS между сервисами, централизованная аутентификация (OAuth2/OIDC), API Gateway, распределённая трассировка.</p>`},
+
+  {b:1,q:"Что происходит первым при HTTPS-соединении после TCP-handshake?",o:["Отправка HTTP-запроса","TLS-handshake","DNS-запрос","Закрытие соединения"],a:1,
+   e:"После TCP — <b>TLS handshake</b>, затем HTTP.",
+   theory:`<h4>💡 Порядок установки HTTPS-соединения</h4><ol><li><b>DNS-резолвинг</b> — домен → IP.</li><li><b>TCP 3-way handshake</b> — SYN, SYN-ACK, ACK.</li><li><b>TLS handshake</b> — согласование версии, шифров, обмен ключами, проверка сертификата.</li><li><b>HTTP-запрос</b> — уже внутри зашифрованного канала.</li><li><b>HTTP-ответ</b>.</li></ol><p class="ok-line">HTTP-запрос отправляется <b>только после</b> успешного TLS handshake. Если сертификат невалиден — браузер покажет предупреждение и не пустит (если не добавлено исключение).</p>`},
+
+  {b:1,q:"Какой метод HTTP обычно передаёт данные в теле запроса?",o:["GET","HEAD","POST","OPTIONS"],a:2,
+   e:"<b>POST</b> передаёт данные в теле.",
+   theory:`<h4>💡 Методы HTTP и передача данных</h4><ul><li><b>GET</b> — параметры в URL (query string). Видны в логах, истории, Referer, кеше. Не для секретов.</li><li><b>POST</b> — данные в теле. Основной метод для форм, логина, загрузки.</li><li><b>PUT</b> — создание/замена ресурса, тело.</li><li><b>PATCH</b> — частичное обновление.</li><li><b>DELETE</b> — удаление.</li><li><b>HEAD</b> — как GET, но без тела ответа (только заголовки).</li><li><b>OPTIONS</b> — список разрешённых методов (Allow).</li></ul><p class="warn-line">GET не является «небезопасным» сам по себе, но передача секретов в URL — плохая практика: URL попадает в логи прокси, историю браузера, заголовок Referer.</p>`},
+
+  {b:1,q:"Что даёт мультиплексирование в HTTP/2?",o:["Шифрование заголовков","Несколько потоков в одном TCP-соединении","Работу поверх UDP","Автоматическую аутентификацию"],a:1,
+   e:"HTTP/2 — <b>несколько потоков в одном TCP</b>.",
+   theory:`<h4>💡 Эволюция HTTP</h4><ul><li><b>HTTP/1.1</b> — текстовый, одно соединение на запрос (keep-alive помогает, но очередь сохраняется), HOL-блокировка.</li><li><b>HTTP/2</b> — бинарный, <b>мультиплексирование потоков</b> в одном TCP-соединении, сжатие заголовков HPACK, server push. HOL на уровне TCP сохраняется.</li><li><b>HTTP/3</b> — поверх QUIC/UDP, устранён TCP HOL, быстрый handshake (0-RTT/1-RTT), встроенное шифрование.</li></ul><p class="ok-line">Мультиплексирование = несколько независимых потоков данных одновременно в одном соединении. Это убирает очередь запросов уровня HTTP/1.1.</p>`},
+
+  {b:1,q:"Какой атрибут cookie защищает от кражи через JavaScript?",o:["Secure","HttpOnly","Domain","Path"],a:1,
+   e:"<b>HttpOnly</b> — недоступна для JS.",
+   theory:`<h4>💡 Атрибуты cookie</h4><ul><li><b>Secure</b> — cookie передаётся только по HTTPS.</li><li><b>HttpOnly</b> — недоступна для <code>document.cookie</code>, защищает от кражи сессии через XSS.</li><li><b>SameSite</b> (Strict/Lax/None) — ограничивает cross-site отправку, защита от CSRF.</li><li><b>Domain</b> — домен, которому отправляется cookie. Широкий домен = риск для поддоменов.</li><li><b>Path</b> — путь действия cookie. Не является средством безопасности.</li><li><b>Expires/Max-Age</b> — срок жизни. Без них — сессионная (до закрытия браузера).</li></ul><p class="warn-line">HttpOnly не защищает от CSRF — для этого нужен SameSite + CSRF-токены.</p>`},
+
+  {b:1,q:"Какой атрибут cookie ограничивает cross-site отправку и защищает от CSRF?",o:["Secure","HttpOnly","SameSite","Expires"],a:2,
+   e:"<b>SameSite</b> — защита от CSRF.",
+   theory:`<h4>💡 SameSite и CSRF</h4><p><b>CSRF</b> (Cross-Site Request Forgery) — злоумышленник заставляет браузер жертвы отправить запрос на целевой сайт, используя её cookie.</p><ul><li><b>SameSite=Strict</b> — cookie не отправляется при cross-site переходах вообще.</li><li><b>SameSite=Lax</b> — отправляется при top-level GET-переходах (клик по ссылке), но не при POST/iframe.</li><li><b>SameSite=None</b> — отправляется всегда, требует <code>Secure</code>.</li></ul><p class="ok-line">SameSite + CSRF-токены + проверка Origin/Referer = надёжная защита от CSRF.</p>`},
+
+  {b:1,q:"Как правильно хранить пароли?",o:["В открытом виде","MD5 без соли","Хеш с солью (bcrypt/Argon2)","В cookie"],a:2,
+   e:"Только <b>медленные хеши с солью</b>.",
+   theory:`<h4>💡 Хранение паролей</h4><ul><li><b>Никогда</b> — открытый текст, обратимое шифрование, MD5/SHA1 без соли.</li><li><b>Правильно</b> — bcrypt, scrypt, Argon2id, PBKDF2 с солью и высокой стоимостью.</li><li><b>Соль</b> — уникальная случайная строка на каждого пользователя, защищает от радужных таблиц.</li><li><b>Pepper</b> — секрет на уровне приложения, добавляется к паролю перед хешированием.</li></ul><p class="ok-line">bcrypt/Argon2 специально медленные — перебор становится дорогим. MD5/SHA1 быстрые и ломаются GPU за секунды.</p>`},
+
+  {b:1,q:"Какая модель доступа основана на ролях?",o:["DAC","MAC","RBAC","ABAC"],a:2,
+   e:"<b>RBAC</b> — Role-Based Access Control.",
+   theory:`<h4>💡 Модели разграничения доступа</h4><ul><li><b>DAC</b> — доступ определяет владелец ресурса (как в файловой системе).</li><li><b>MAC</b> — мандатная модель, доступ по меткам безопасности (военные системы).</li><li><b>RBAC</b> — роли: права выдаются ролям, пользователи получают роли.</li><li><b>ABAC</b> — атрибуты: пользователь, ресурс, действие, контекст (время, IP).</li></ul><p class="ok-line">Принцип минимальных привилегий: выдавать только необходимые права. Типовые ошибки — IDOR, отсутствие проверки прав на сервере, доверие данным клиента.</p>`},
+
+  {b:2,q:"Какой класс кодов состояния означает ошибку клиента?",o:["2xx","3xx","4xx","5xx"],a:2,
+   e:"<b>4xx</b> — ошибка клиента.",
+   theory:`<h4>💡 Коды состояния HTTP</h4><ul><li><b>1xx</b> — информационные (100 Continue, 101 Switching Protocols).</li><li><b>2xx</b> — успех (200 OK, 201 Created, 204 No Content).</li><li><b>3xx</b> — перенаправление (301, 302, 304 Not Modified).</li><li><b>4xx</b> — ошибка клиента (400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 429 Too Many Requests).</li><li><b>5xx</b> — ошибка сервера (500, 502, 503, 504).</li></ul><p class="warn-line">Подробные ошибки (stack trace, версии) — утечка информации. В продакшене — кастомные страницы ошибок.</p>`},
+
+  {b:2,q:"Какой заголовок ограничивает источники загрузки скриптов?",o:["X-Frame-Options","Content-Security-Policy","X-Content-Type-Options","Vary"],a:1,
+   e:"<b>CSP</b> — whitelist источников.",
+   theory:`<h4>💡 Content-Security-Policy</h4><p><b>CSP</b> — заголовок, который указывает браузеру, какие источники контента разрешены.</p><ul><li><code>default-src 'self'</code> — только свой домен.</li><li><code>script-src 'self' https://trusted.cdn</code> — скрипты только оттуда.</li><li><code>frame-ancestors 'none'</code> — запрет встраивания в iframe (замена X-Frame-Options).</li><li><code>report-uri</code> — куда отправлять отчёты о нарушениях.</li></ul><p class="ok-line">CSP — ключевая защита от XSS: даже если скрипт внедрён, он не выполнится с неразрешённого источника.</p>`},
+
+  {b:2,q:"Какой заголовок защищает от clickjacking?",o:["CSP","X-Frame-Options","ETag","Cache-Control"],a:1,
+   e:"<b>X-Frame-Options</b> — запрет iframe.",
+   theory:`<h4>💡 Clickjacking и X-Frame-Options</h4><p><b>Clickjacking</b> — злоумышленник встраивает целевой сайт в невидимый iframe и заставляет пользователя кликать по нужным кнопкам.</p><ul><li><code>X-Frame-Options: DENY</code> — запрет встраивания.</li><li><code>X-Frame-Options: SAMEORIGIN</code> — только свой домен.</li><li><b>CSP frame-ancestors</b> — современная альтернатива.</li></ul><p class="ok-line">Без этих заголовков страница уязвима к clickjacking.</p>`},
+
+  {b:2,q:"Что такое HTTP Splitting?",o:["Разделение запроса на части","Внедрение CRLF для разделения ответа","Балансировка нагрузки","Сжатие заголовков"],a:1,
+   e:"<b>CRLF-инъекция</b> для разделения ответа.",
+   theory:`<h4>💡 HTTP Splitting / Response Splitting</h4><p>Атака через внедрение символов <b>CRLF</b> (<code>%0d%0a</code>) в заголовки или параметры, попадающие в ответ (например, <code>Location</code>, <code>Set-Cookie</code>).</p><ul><li><b>Как работает:</b> приложение подставляет пользовательский ввод в заголовок без фильтрации → злоумышленник «разрезает» ответ и добавляет свои заголовки/тело.</li><li><b>Последствия:</b> XSS, подмена cookie, кеш-отравление, редирект на фишинг.</li><li><b>Защита:</b> запрет CR/LF во вводе, валидация, кодирование, безопасные API, WAF.</li></ul><p class="warn-line">Современные фреймворки часто защищают автоматически, но при ручной сборке заголовков риск сохраняется.</p>`},
+
+  {b:2,q:"Что означает директива Cache-Control: no-store?",o:["Кешировать навсегда","Не кешировать данные","Кешировать только на прокси","Кешировать только в браузере"],a:1,
+   e:"<b>no-store</b> — полный запрет кеширования.",
+   theory:`<h4>💡 Управление кешированием</h4><ul><li><b>Cache-Control: no-store</b> — не сохранять нигде (конфиденциальные страницы).</li><li><b>no-cache</b> — можно хранить, но перед использованием проверить актуальность.</li><li><b>max-age=3600</b> — кешировать 1 час.</li><li><b>private</b> — только браузер, не прокси.</li><li><b>public</b> — можно кешировать всем.</li><li><b>Expires</b> — абсолютное время устаревания (устаревший).</li><li><b>ETag</b> — валидатор версии для условных запросов.</li><li><b>Vary</b> — учёт заголовков (например, Cookie) при кешировании.</li></ul><p class="warn-line">Кеширование конфиденциальных данных без <code>no-store/private</code> → выдача чужому пользователю из кеша прокси.</p>`},
+
+  {b:2,q:"Какой заголовок учитывает Cookie при кешировании?",o:["ETag","Expires","Vary","Last-Modified"],a:2,
+   e:"<b>Vary: Cookie</b>.",
+   theory:`<h4>💡 Vary</h4><p><b>Vary</b> указывает, по каким заголовкам запроса различаются версии ответа в кеше.</p><ul><li><code>Vary: Accept-Encoding</code> — разные версии для gzip/br.</li><li><code>Vary: Cookie</code> — разные версии для разных cookie (иначе пользователь получит чужую страницу).</li><li><code>Vary: User-Agent</code> — для мобильных/десктопных версий.</li></ul><p class="warn-line">Без <code>Vary: Cookie</code> на персонализированных страницах — риск утечки данных между пользователями через общий кеш.</p>`},
+
+  {b:2,q:"Какой инструмент перехватывает и модифицирует HTTP/HTTPS?",o:["Nmap","Burp Suite","Nessus","OpenVAS"],a:1,
+   e:"<b>Burp Suite</b> — прокси-перехватчик.",
+   theory:`<h4>💡 Burp Suite</h4><p><b>Burp Suite</b> — платформа для тестирования веб-приложений.</p><ul><li><b>Proxy</b> — перехват и модификация запросов/ответов.</li><li><b>Repeater</b> — ручное повторение запросов.</li><li><b>Intruder</b> — автоматизация атак (перебор, фаззинг).</li><li><b>Scanner</b> (Pro) — автоматический поиск уязвимостей.</li><li><b>Spider</b> — обход сайта.</li><li><b>Decoder</b> — кодирование/декодирование.</li></ul><p><b>Nmap</b> — сканер портов, <b>Nessus/OpenVAS</b> — сетевые сканеры уязвимостей.</p>`},
+
+  {b:2,q:"Какой инструмент является бесплатным прокси-сканером от OWASP?",o:["Burp Suite Pro","OWASP ZAP","Acunetix","Nikto"],a:1,
+   e:"<b>OWASP ZAP</b>.",
+   theory:`<h4>💡 OWASP ZAP</h4><p><b>Zed Attack Proxy</b> — бесплатный инструмент с открытым кодом для тестирования безопасности веб-приложений.</p><ul><li><b>Spider</b> — обход сайта.</li><li><b>Passive scan</b> — анализ трафика без активных запросов.</li><li><b>Active scan</b> — активные атаки (XSS, SQLi, etc.).</li><li><b>Fuzzing</b> — подстановка полезных нагрузок.</li><li><b>API</b> — автоматизация в CI/CD.</li></ul><p class="ok-line">Полный аналог Burp Community, но полностью бесплатный.</p>`},
+
+  {b:3,q:"Где в Linux хранятся конфигурационные файлы?",o:["/var","/etc","/home","/tmp"],a:1,
+   e:"<b>/etc</b> — конфиги.",
+   theory:`<h4>💡 Файловая система Linux</h4><ul><li><b>/</b> — корень.</li><li><b>/etc</b> — конфигурационные файлы системы и сервисов.</li><li><b>/var</b> — переменные данные: логи, кеш, БД.</li><li><b>/home</b> — домашние каталоги пользователей.</li><li><b>/usr</b> — программы и библиотеки.</li><li><b>/bin, /sbin</b> — базовые утилиты.</li><li><b>/tmp</b> — временные файлы.</li><li><b>/proc, /sys</b> — виртуальные ФС ядра.</li><li><b>/dev</b> — устройства.</li><li><b>/opt</b> — сторонние пакеты.</li></ul><p class="ok-line">Права и владельцы: <code>chmod</code>, <code>chown</code>, <code>umask</code>, ACL через <code>setfacl</code>.</p>`},
+
+  {b:3,q:"Какой дистрибутив предназначен для аудита безопасности?",o:["Ubuntu Server","Kali Linux","CentOS","Debian"],a:1,
+   e:"<b>Kali Linux</b> (и Parrot).",
+   theory:`<h4>💡 Специализированные дистрибутивы</h4><ul><li><b>Kali Linux</b> — Debian-based, набор инструментов пентеста: Nmap, Burp, Metasploit, Wireshark, John, Hashcat, Aircrack-ng.</li><li><b>Parrot Security OS</b> — аналог Kali, ориентирован на анонимность и форензику.</li><li><b>BlackArch</b> — Arch-based, огромный набор инструментов.</li><li><b>REMnux</b> — анализ malware.</li><li><b>SIFT</b> — форензика.</li></ul><p class="warn-line">Использовать только в легальных целях и на собственных/разрешённых системах.</p>`},
+
+  {b:3,q:"Какая команда показывает открытые порты?",o:["ls -l","ss -tulpn","chmod","grep"],a:1,
+   e:"<b>ss -tulpn</b>.",
+   theory:`<h4>💡 ss — сокеты</h4><p><b>ss</b> — современная замена <code>netstat</code> для просмотра сокетов.</p><ul><li><code>ss -tulpn</code> — TCP/UDP, listening, процессы, порты.</li><li><code>-t</code> — TCP, <code>-u</code> — UDP, <code>-l</code> — listening, <code>-p</code> — процессы, <code>-n</code> — числовые адреса.</li></ul><p>Связанные: <code>netstat -tulpn</code>, <code>lsof -i</code>, <code>nmap localhost</code>.</p><p class="ok-line">Аудит открытых портов — часть hardening: лишние порты = лишняя поверхность атаки.</p>`},
+
+  {b:3,q:"Какая команда меняет права файла?",o:["chown","chmod","usermod","setfacl"],a:1,
+   e:"<b>chmod</b> — права.",
+   theory:`<h4>💡 Права в Linux</h4><ul><li><b>chmod</b> — права (rwx). Пример: <code>chmod 750 file</code> — владелец rwx, группа r-x, остальные — ничего.</li><li><b>chown</b> — владелец и группа. <code>chown user:group file</code>.</li><li><b>usermod</b> — параметры пользователя.</li><li><b>setfacl/getfacl</b> — расширенные ACL.</li><li><b>umask</b> — маска прав по умолчанию.</li></ul><p class="warn-line">Опасные права: <code>777</code> (все всё могут), SUID-бит на скриптах, world-writable файлы в системных каталогах.</p>`},
+
+  {b:3,q:"Что ищет команда find / -perm -4000?",o:["Скрытые файлы","SUID-файлы","Пустые каталоги","Файлы без владельца"],a:1,
+   e:"<b>SUID-файлы</b>.",
+   theory:`<h4>💡 SUID и аудит</h4><ul><li><b>SUID</b> (Set User ID) — файл выполняется с правами владельца (обычно root).</li><li><code>find / -perm -4000</code> — все SUID-файлы.</li><li><code>find / -perm -2000</code> — SGID.</li><li><code>find / -perm -o+w</code> — world-writable.</li><li><code>find / -nouser -o -nogroup</code> — файлы без владельца/группы.</li></ul><p class="warn-line">SUID-бинарь с уязвимостью = повышение привилегий до root. Регулярный аудит SUID — обязательная практика.</p>`},
+
+  {b:3,q:"Какой журнал в systemd просматривается через journalctl?",o:["auditd","syslog","journald","auth.log"],a:2,
+   e:"<b>journald</b> — журнал systemd.",
+   theory:`<h4>💡 Журналы аудита Linux</h4><ul><li><b>journald</b> — бинарный журнал systemd, читается <code>journalctl</code>. <code>journalctl -u nginx</code>, <code>journalctl -f</code>.</li><li><b>syslog</b> — текстовые логи: <code>/var/log/syslog</code>, <code>/var/log/auth.log</code> (Debian/Ubuntu), <code>/var/log/secure</code> (RHEL).</li><li><b>auditd</b> — аудит системных вызовов и событий безопасности: <code>/var/log/audit/audit.log</code>.</li></ul><p class="ok-line">Обнаружение атак: неудачные логины (<code>Failed password</code>), повышение привилегий (<code>sudo</code>), изменения критичных файлов, подозрительные команды.</p>`},
+
+  {b:3,q:"Какая утилита настраивает firewall в Ubuntu?",o:["iptables","nftables","ufw","firewalld"],a:2,
+   e:"<b>ufw</b> — упрощённый firewall Ubuntu.",
+   theory:`<h4>💡 Firewall в Linux</h4><ul><li><b>iptables</b> — низкоуровневый, таблицы filter/nat/mangle.</li><li><b>nftables</b> — современная замена iptables.</li><li><b>ufw</b> — упрощённая обёртка (Ubuntu): <code>ufw allow 22/tcp</code>, <code>ufw enable</code>, <code>ufw status verbose</code>.</li><li><b>firewalld</b> — RHEL/CentOS, зоны и сервисы.</li></ul><p class="ok-line">Базовая политика: deny all incoming, allow только необходимые порты (22, 80, 443).</p>`},
+
+  {b:3,q:"Какой протокол передаёт данные без шифрования?",o:["SSH","Telnet","SFTP","HTTPS"],a:1,
+   e:"<b>Telnet</b> — без шифрования.",
+   theory:`<h4>💡 Telnet vs SSH</h4><ul><li><b>Telnet</b> — порт 23, всё открытым текстом, включая пароли. Устарел, небезопасен.</li><li><b>SSH</b> — порт 22, шифрование, аутентификация по паролю или ключам.</li><li><b>SFTP</b> — передача файлов поверх SSH.</li><li><b>HTTPS</b> — HTTP поверх TLS.</li></ul><p class="warn-line">Telnet использовать нельзя. Для отладки — <code>nc</code>/<code>openssl s_client</code>.</p>`},
+
+  {b:3,q:"Какая команда генерирует SSH-ключ?",o:["ssh-copy-id","ssh-keygen","ssh-add","scp"],a:1,
+   e:"<b>ssh-keygen</b>.",
+   theory:`<h4>💡 SSH-ключи</h4><ul><li><code>ssh-keygen -t ed25519</code> — генерация пары ключей (рекомендуется ed25519).</li><li><code>ssh-copy-id user@host</code> — копирование публичного ключа на сервер.</li><li><code>ssh-add</code> — добавление ключа в ssh-agent.</li><li><code>scp</code> — копирование файлов по SSH.</li></ul><p class="ok-line">Приватный ключ — <code>~/.ssh/id_ed25519</code> (права 600), публичный — <code>.pub</code> (644). Публичный кладётся в <code>~/.ssh/authorized_keys</code> на сервере.</p>`},
+
+  {b:3,q:"Чем SFTP отличается от SSH?",o:["SFTP не шифрует данные","SFTP работает поверх SSH для передачи файлов","SFTP использует UDP","SFTP не требует аутентификации"],a:1,
+   e:"<b>SFTP</b> — передача файлов поверх SSH.",
+   theory:`<h4>💡 SFTP и SSH</h4><ul><li><b>SSH</b> — протокол удалённого доступа и туннелирования.</li><li><b>SFTP</b> — протокол передачи файлов, работающий внутри SSH-канала (шифрование и аутентификация SSH).</li><li><b>SCP</b> — упрощённая передача файлов по SSH (устаревает в пользу SFTP).</li><li><b>FTPS</b> — FTP поверх TLS (не путать с SFTP).</li></ul><p class="ok-line">SFTP ≠ FTP over SSH. SFTP — отдельный протокол, использующий SSH как транспорт.</p>`},
+
+  {b:4,q:"Какой метод небезопасно использовать для передачи секретов в URL?",o:["POST","GET","PUT","PATCH"],a:1,
+   e:"<b>GET</b> — секреты в URL.",
+   theory:`<h4>💡 GET и секреты</h4><p>Параметры GET попадают в:</p><ul><li>Логи веб-сервера и прокси.</li><li>Историю браузера.</li><li>Заголовок <code>Referer</code> при переходе на другой сайт.</li><li>Кеш браузера и прокси.</li><li>Закладки.</li></ul><p class="ok-line">Секреты (пароли, токены) — только в теле POST/PUT по HTTPS. GET — для идемпотентных операций без секретов.</p>`},
+
+  {b:4,q:"Какой метод позволяет узнать поддерживаемые методы сервера?",o:["HEAD","OPTIONS","TRACE","CONNECT"],a:1,
+   e:"<b>OPTIONS</b> — список методов.",
+   theory:`<h4>💡 OPTIONS</h4><p><b>OPTIONS</b> возвращает заголовок <code>Allow</code> — список разрешённых методов для ресурса.</p><ul><li><b>HEAD</b> — заголовки без тела.</li><li><b>TRACE</b> — эхо запроса (обычно отключён, риск XST).</li><li><b>CONNECT</b> — туннель (для прокси).</li></ul><p class="warn-line">OPTIONS — раскрытие информации. Лишние методы (PUT, DELETE, TRACE) лучше отключать на сервере.</p>`},
+
+  {b:4,q:"Какая СУБД является корпоративной и имеет развитый аудит?",o:["MySQL","Oracle","SQLite","MongoDB"],a:1,
+   e:"<b>Oracle</b> — корпоративная СУБД.",
+   theory:`<h4>💡 СУБД: Oracle, MySQL</h4><ul><li><b>Oracle</b> — корпоративная СУБД: роли, VPD (Virtual Private Database), Fine-Grained Auditing, шифрование TDE, Data Redaction.</li><li><b>MySQL</b> — open-source: пользователи и привилегии, репликация, шифрование, audit plugin (Enterprise).</li><li><b>SQLite</b> — встраиваемая, без сервера.</li><li><b>MongoDB</b> — NoSQL документная.</li></ul><p class="ok-line">Управление БД: создание схем, пользователей, прав, резервное копирование, мониторинг, аудит.</p>`},
+
+  {b:4,q:"Что обеспечивает СУБД?",o:["Только хранение файлов","Хранение, целостность, транзакции, разграничение прав","Только шифрование","Только резервное копирование"],a:1,
+   e:"СУБД — <b>хранение + целостность + транзакции + права</b>.",
+   theory:`<h4>💡 Назначение СУБД</h4><ul><li><b>Хранение</b> данных на диске.</li><li><b>Целостность</b> — ограничения, внешние ключи, проверки.</li><li><b>Транзакции</b> — ACID (Atomicity, Consistency, Isolation, Durability).</li><li><b>Разграничение прав</b> — пользователи, роли, привилегии.</li><li><b>Восстановление</b> — журналы, бэкапы.</li><li><b>Конкурентный доступ</b> — блокировки, MVCC.</li></ul><p class="ok-line">Архитектура: ядро, процессор запросов, менеджер транзакций, кеш, журналы, подсистема хранения.</p>`},
+
+  {b:4,q:"Что нужно для защиты БД в веб-приложении?",o:["Использовать root для приложения","Минимальные привилегии, шифрование, аудит, бэкапы","Отключить журналирование","Хранить пароли в открытом виде"],a:1,
+   e:"Минимальные привилегии + шифрование + аудит + бэкапы.",
+   theory:`<h4>💡 Безопасность БД</h4><ul><li><b>Минимальные привилегии</b>: отдельный пользователь для приложения (только SELECT/INSERT/UPDATE на нужные таблицы), отдельный для админа.</li><li><b>Шифрование</b>: at rest (TDE, файловая система) и in transit (TLS).</li><li><b>Аудит</b>: журналирование запросов, логирование ошибок, мониторинг.</li><li><b>Бэкапы</b>: регулярные, с проверкой восстановления, желательно offsite.</li><li><b>Защита от SQLi</b>: параметризация, WAF.</li><li><b>Сегментация сети</b>: БД не должна быть доступна из интернета.</li></ul><p class="warn-line">Приложение никогда не должно ходить в БД под root/sa.</p>`},
+
+  {b:4,q:"Какая конструкция SQL фильтрует строки?",o:["ORDER BY","WHERE","GROUP BY","JOIN"],a:1,
+   e:"<b>WHERE</b> — фильтр строк.",
+   theory:`<h4>💡 SQL: SELECT, WHERE, ORDER BY</h4><ul><li><code>SELECT col1, col2 FROM table</code> — выборка.</li><li><code>WHERE condition</code> — фильтрация строк.</li><li><code>ORDER BY col ASC|DESC</code> — сортировка.</li><li><code>GROUP BY</code> — группировка.</li><li><code>JOIN</code> — соединение таблиц.</li><li><code>LIMIT n</code> — ограничение.</li></ul><p>Пример: <code>SELECT name, price FROM products WHERE price > 100 ORDER BY price DESC;</code></p>`},
+
+  {b:4,q:"Что такое SQL Injection?",o:["Внедрение SQL-кода через ввод","Ошибка резервного копирования","Атака на DNS","Метод шифрования"],a:0,
+   e:"<b>SQLi</b> — внедрение SQL через ввод.",
+   theory:`<h4>💡 SQL Injection</h4><p>Внедрение SQL-кода через пользовательский ввод при конкатенации запросов.</p><ul><li><b>In-band</b> — результат виден сразу (UNION, error-based).</li><li><b>Blind</b> — boolean/time-based, результат по поведению.</li><li><b>Stacked queries</b> — несколько запросов через <code>;</code>.</li></ul><p><b>Влияние:</b> утечка данных (конфиденциальность), изменение/удаление (целостность), отказ в обслуживании, обход аутентификации.</p><p class="warn-line">Пример: <code>SELECT * FROM users WHERE name = '$input'</code> — при вводе <code>' OR '1'='1</code> вернёт всех.</p>`},
+
+  {b:4,q:"Какой метод лучше всего защищает от SQLi?",o:["Экранирование кавычек","Параметризованные запросы","Скрытие ошибок","WAF вместо всего"],a:1,
+   e:"<b>Prepared Statements</b> — основной метод.",
+   theory:`<h4>💡 Защита от SQLi</h4><ul><li><b>Параметризованные запросы (Prepared Statements)</b> — код и данные разделены, БД не интерпретирует ввод как SQL.</li><li><b>Хранимые процедуры</b> с параметрами.</li><li><b>ORM</b> — как правило, использует параметризацию.</li><li><b>Валидация</b> — whitelist типов, длин, форматов.</li><li><b>Минимальные права СУБД</b>.</li><li><b>WAF</b> — дополнительный слой, не замена.</li></ul><p class="ok-line">Экранирование кавычек — вспомогательно и подвержено ошибкам. Основной метод — параметризация.</p>`},
+
+  {b:5,q:"Какой закон РБ регулирует ответственность за неправомерный доступ?",o:["Трудовой кодекс","Уголовный кодекс","Гражданский кодекс","Налоговый кодекс"],a:1,
+   e:"<b>Уголовный кодекс РБ</b>.",
+   theory:`<h4>💡 Ответственность в РБ</h4><ul><li><b>Уголовный кодекс РБ</b> — компьютерные преступления: неправомерный доступ, модификация, блокирование информации, создание вредоносных программ.</li><li><b>КоАП РБ</b> — административная ответственность за нарушения в сфере информации.</li><li><b>Гражданский кодекс</b> — возмещение ущерба.</li></ul><p class="warn-line">Ответственность зависит от тяжести последствий: ущерб, доступ к охраняемой информации, сговор группой.</p>`},
+
+  {b:5,q:"Какой закон РБ регулирует защиту информации?",o:["«О защите персональных данных»","«Об информации, информатизации и защите информации»","«О связи»","«О рекламе»"],a:1,
+   e:"Базовый — <b>«Об информации, информатизации и защите информации»</b>.",
+   theory:`<h4>💡 Законодательство РБ</h4><ul><li><b>«Об информации, информатизации и защите информации»</b> — базовый закон: права на информацию, защита, информационные системы.</li><li><b>«О защите персональных данных»</b> — специальный для ПДн: согласие, минимизация, безопасность, права субъекта.</li><li><b>Нормативные акты ОАЦ</b> — требования к защите информации, критически важным ресурсам.</li></ul><p class="ok-line">Критически важные информационные ресурсы — ресурсы, нарушение которых угрожает безопасности государства, экономике, жизни граждан.</p>`},
+
+  {b:5,q:"Что требует Закон «О защите персональных данных»?",o:["Свободную передачу данных","Согласие субъекта и безопасность обработки","Публикацию всех данных","Отказ от шифрования"],a:1,
+   e:"Согласие субъекта + безопасность обработки.",
+   theory:`<h4>💡 Закон «О защите персональных данных»</h4><ul><li><b>Законность</b> обработки.</li><li><b>Согласие</b> субъекта (кроме случаев, предусмотренных законом).</li><li><b>Минимизация</b> — только необходимые данные.</li><li><b>Точность</b> — актуальность данных.</li><li><b>Ограничение хранения</b> — не дольше, чем нужно.</li><li><b>Безопасность</b> — технические и организационные меры.</li><li><b>Права субъекта</b> — доступ, исправление, удаление.</li></ul><p class="warn-line">Шифрование, разграничение доступа, аудит, обучение персонала — часть требований к защите ПДн.</p>`},
+
+  {b:5,q:"Какая команда Nmap выполняет SYN-сканирование?",o:["nmap -sU","nmap -sS","nmap -O","nmap -A"],a:1,
+   e:"<b>nmap -sS</b> — SYN-сканирование.",
+   theory:`<h4>💡 Nmap</h4><ul><li><code>nmap -sS host</code> — SYN-сканирование (half-open, требует root).</li><li><code>nmap -sT host</code> — TCP connect (без root).</li><li><code>nmap -sU host</code> — UDP.</li><li><code>nmap -sV host</code> — определение версий сервисов.</li><li><code>nmap -O host</code> — определение ОС.</li><li><code>nmap -A host</code> — агрессивное (версии + ОС + скрипты + traceroute).</li><li><code>nmap --script vuln host</code> — скрипты уязвимостей.</li></ul><p class="ok-line">SYN-сканирование не завершает handshake — менее заметно в логах приложений, но видно в логах firewall/IDS.</p>`},
+
+  {b:5,q:"Какая DNS-запись указывает на IPv4-адрес?",o:["AAAA","CNAME","A","MX"],a:2,
+   e:"<b>A</b> — IPv4.",
+   theory:`<h4>💡 DNS-записи</h4><ul><li><b>A</b> — IPv4-адрес.</li><li><b>AAAA</b> — IPv6-адрес.</li><li><b>CNAME</b> — псевдоним (алиас) на другое имя.</li><li><b>MX</b> — почтовый сервер.</li><li><b>NS</b> — серверы зоны.</li><li><b>TXT</b> — текст (SPF, DKIM, DMARC, верификация).</li><li><b>SOA</b> — начало зоны.</li><li><b>PTR</b> — обратная запись (IP → имя).</li><li><b>SRV</b> — сервисные записи.</li></ul><p class="ok-line">Разрешение имён: клиент → рекурсивный резолвер → корневые серверы → TLD → авторитетный сервер зоны.</p>`},
+
+  {b:5,q:"Какая утилита запрашивает DNS-записи?",o:["dig","chmod","ss","tar"],a:0,
+   e:"<b>dig</b> — DNS-запросы.",
+   theory:`<h4>💡 DNS-инструменты</h4><ul><li><code>dig example.com A</code> — запрос A-записи.</li><li><code>dig +short example.com</code> — краткий вывод.</li><li><code>dig @8.8.8.8 example.com MX</code> — запрос к конкретному резолверу.</li><li><code>nslookup</code>, <code>host</code> — альтернативы.</li><li><code>whois example.com</code> — информация о домене.</li><li><code>dig axfr @ns.example.com example.com</code> — зонный трансфер (если разрешён — утечка).</li></ul><p class="warn-line">Открытый зонный трансфер — утечка всех DNS-записей. Должен быть запрещён.</p>`},
+
+  {b:6,q:"Что обеспечивает TLS?",o:["Только сжатие","Шифрование, целостность, аутентификацию","Только аутентификацию","Только маршрутизацию"],a:1,
+   e:"TLS — <b>шифрование + целостность + аутентификация</b>.",
+   theory:`<h4>💡 TLS</h4><p>TLS (Transport Layer Security) обеспечивает три свойства:</p><ul><li><b>Конфиденциальность</b> — шифрование данных.</li><li><b>Целостность</b> — MAC/AEAD, защита от изменения.</li><li><b>Аутентификация</b> — сертификат сервера (опционально клиента).</li></ul><p class="ok-line">TLS работает поверх TCP (TLS 1.2/1.3) или QUIC/UDP (HTTP/3). SSL — устаревший предшественник.</p>`},
+
+  {b:6,q:"Чем TLS 1.3 отличается от TLS 1.2?",o:["Упрощённый handshake и удаление небезопасных шифров","Добавлен RC4","Отключено шифрование","Нет PFS"],a:0,
+   e:"TLS 1.3 — <b>1-RTT, только AEAD, PFS</b>.",
+   theory:`<h4>💡 TLS 1.3 vs 1.2</h4><ul><li><b>Handshake</b>: 1-RTT (0-RTT опционально) против 2-RTT в 1.2.</li><li><b>Удалены</b>: RC4, 3DES, MD5, SHA1, статические RSA/DH.</li><li><b>Только AEAD</b>: AES-GCM, ChaCha20-Poly1305.</li><li><b>PFS по умолчанию</b> (ECDHE).</li><li><b>Меньше раундов</b> — быстрее и безопаснее.</li></ul><p class="ok-line">Cipher suites в TLS 1.3 задаются как AEAD + hash (например, TLS_AES_128_GCM_SHA256).</p>`},
+
+  {b:6,q:"Что такое Perfect Forward Secrecy?",o:["Компрометация ключа не раскрывает прошлые сессии","Хранение паролей","Шифрование БД","Балансировка нагрузки"],a:0,
+   e:"PFS — прошлые сессии защищены.",
+   theory:`<h4>💡 Perfect Forward Secrecy</h4><p><b>PFS</b> гарантирует: компрометация долговременного ключа сервера не раскрывает прошлые сессии.</p><ul><li>Достигается эфемерными ключами Diffie-Hellman: <b>DHE</b> (конечные поля), <b>ECDHE</b> (эллиптические кривые).</li><li>Новая пара ключей на каждую сессию → старые ключи не хранятся.</li><li>В TLS 1.3 PFS обязательна.</li></ul><p class="warn-line">RSA key exchange (без ECDHE/DHE) не даёт PFS: при компрометации приватного ключа можно расшифровать записанный трафик.</p>`},
+
+  {b:6,q:"Какие шифры обеспечивают PFS?",o:["RSA","ECDHE и DHE","AES-CBC","MD5"],a:1,
+   e:"<b>ECDHE и DHE</b>.",
+   theory:`<h4>💡 ECDHE и DHE</h4><ul><li><b>DHE</b> — Diffie-Hellman Ephemeral, конечные поля. Медленнее.</li><li><b>ECDHE</b> — Elliptic Curve DHE, эллиптические кривые. Быстрее, стандарт де-факто.</li><li>Оба дают <b>PFS</b>: эфемерные ключи на каждую сессию.</li></ul><p class="warn-line">RSA key exchange — без PFS. AES-CBC — режим шифрования, не обмен ключами. MD5 — хеш, небезопасен.</p>`},
+
+  {b:6,q:"Что содержит сертификат X.509?",o:["Только пароль","Субъект, издателя, ключ, срок действия","Только IP","Только домен"],a:1,
+   e:"X.509 — субъект, издатель, ключ, срок.",
+   theory:`<h4>💡 Сертификат X.509</h4><ul><li>Версия, серийный номер.</li><li>Алгоритм подписи.</li><li><b>Издатель (CA)</b>.</li><li><b>Субъект</b> (владелец).</li><li><b>Срок действия</b> (notBefore, notAfter).</li><li><b>Открытый ключ</b> субъекта.</li><li>Расширения: SAN (домены), Key Usage, Basic Constraints.</li></ul><p class="ok-line">Проверка цепочки доверия: сертификат → промежуточный CA → корневой CA (в trust store браузера/ОС).</p>`},
+
+  {b:6,q:"Как HSTS защищает от SSL stripping?",o:["Заставляет использовать HTTPS","Отключает DNS","Удаляет cookie","Блокирует порт 80 навсегда"],a:0,
+   e:"HSTS — только HTTPS.",
+   theory:`<h4>💡 HSTS</h4><p><b>HTTP Strict Transport Security</b> — заголовок <code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code>.</p><ul><li>Браузер запоминает: домен — только HTTPS, на указанный период.</li><li><b>includeSubDomains</b> — распространяется на поддомены.</li><li><b>preload</b> — домен в списке HSTS preload, встроенном в браузеры.</li></ul><p class="ok-line">Защищает от downgrade-атак и SSL stripping (подмены HTTPS на HTTP).</p>`},
+
+  {b:6,q:"Какая команда OpenSSL тестирует TLS-соединение?",o:["openssl genrsa","openssl s_client -connect host:443","openssl dgst","openssl enc"],a:1,
+   e:"<b>openssl s_client</b> — тест TLS.",
+   theory:`<h4>💡 OpenSSL</h4><ul><li><code>openssl s_client -connect host:443</code> — тест TLS, просмотр цепочки, шифров, версии.</li><li><code>openssl genrsa -out key.pem 2048</code> — генерация ключа.</li><li><code>openssl req -new -key key.pem -out csr.pem</code> — CSR.</li><li><code>openssl x509 -in cert.pem -text -noout</code> — просмотр сертификата.</li><li><code>openssl dgst -sha256 file</code> — хеш.</li><li><code>openssl enc -aes-256-cbc -in file -out file.enc</code> — шифрование файла.</li></ul><p class="ok-line"><code>s_client</code> — основной инструмент диагностики TLS на сервере.</p>`},
+
+  {b:7,q:"Что такое пентест?",o:["Легитимная имитация атак","Резервное копирование","Шифрование данных","Мониторинг сети"],a:0,
+   e:"Пентест — легитимная имитация атак.",
+   theory:`<h4>💡 Пентест</h4><p><b>Penetration testing</b> — легитимная имитация атак для оценки защищённости.</p><ul><li><b>Black-box</b> — без знаний о системе.</li><li><b>White-box</b> — с полной документацией и доступом.</li><li><b>Gray-box</b> — частичные знания.</li><li><b>Внешний/внутренний</b> — снаружи или изнутри сети.</li></ul><p><b>Стандарты:</b> PTES, OWASP Testing Guide, NIST SP 800-115, ISO 27001 (контекст).</p>`},
+
+  {b:7,q:"Какой этап идёт после сбора информации?",o:["Документирование","Сканирование и перечисление","Retest","Закрепление"],a:1,
+   e:"После recon — <b>сканирование и перечисление</b>.",
+   theory:`<h4>💡 Этапы пентеста</h4><ol><li><b>Recon</b> — сбор информации (DNS, WHOIS, поддомены, технологии).</li><li><b>Сканирование и перечисление</b> — порты, сервисы, версии, пользователи.</li><li><b>Анализ уязвимостей</b> — сопоставление с CVE, ручной анализ.</li><li><b>Эксплуатация</b> — получение доступа.</li><li><b>Повышение привилегий</b>.</li><li><b>Закрепление</b> (persistence).</li><li><b>Документирование</b> — отчёт.</li><li><b>Retest</b> — проверка исправлений.</li></ol>`},
+
+  {b:7,q:"Что такое Retest?",o:["Повторная проверка устранения уязвимостей","Первый скан","Удаление отчёта","Шифрование"],a:0,
+   e:"Retest — проверка исправлений.",
+   theory:`<h4>💡 Retest</h4><p><b>Retest</b> — повторная проверка после исправлений. Подтверждает, что уязвимости реально закрыты, а не скрыты.</p><ul><li>Проводится после устранения замечаний.</li><li>Повторяются те же векторы атак.</li><li>Фиксируется результат: закрыто / частично / не закрыто.</li></ul><p class="ok-line">Без retest нельзя утверждать, что система стала безопаснее.</p>`},
+
+  {b:7,q:"Какой проект публикует Top 10 и ASVS?",o:["NIST","OWASP","ISO","MITRE"],a:1,
+   e:"<b>OWASP</b>.",
+   theory:`<h4>💡 OWASP</h4><p><b>Open Web Application Security Project</b> — открытое сообщество и проект по безопасности веб-приложений.</p><ul><li><b>OWASP Top 10</b> — самые критичные риски.</li><li><b>OWASP ASVS</b> — стандарт требований безопасности.</li><li><b>OWASP SAMM</b> — модель зрелости.</li><li><b>OWASP Testing Guide</b> — методология тестирования.</li><li><b>OWASP ZAP</b> — инструмент.</li><li><b>OWASP Juice Shop</b> — учебное приложение.</li></ul><p>MITRE — CVE/CWE, NIST — стандарты, ISO — 27001.</p>`},
+
+  {b:7,q:"Какой уровень ASVS предназначен для критичных систем?",o:["L1","L2","L3","L0"],a:2,
+   e:"<b>L3</b> — для критичных систем.",
+   theory:`<h4>💡 OWASP ASVS</h4><p><b>Application Security Verification Standard</b> — стандарт требований безопасности приложений.</p><ul><li><b>L1</b> — базовый, для всех приложений.</li><li><b>L2</b> — для приложений с чувствительными данными.</li><li><b>L3</b> — высокая гарантия, для критичных систем (финансы, медицина, госсектор).</li></ul><p class="ok-line">Уровни определяют глубину проверки и набор требований.</p>`},
+
+  {b:7,q:"Что такое DevSecOps?",o:["Интеграция безопасности в CI/CD","Отказ от безопасности","Только ручной пентест","Только аудит"],a:0,
+   e:"DevSecOps — безопасность в CI/CD.",
+   theory:`<h4>💡 DevSecOps</h4><p><b>DevSecOps</b> — автоматизация безопасности в CI/CD.</p><ul><li><b>SAST</b> — анализ кода (SonarQube, Semgrep).</li><li><b>DAST</b> — анализ работающего приложения (ZAP, Burp).</li><li><b>SCA</b> — анализ зависимостей (Dependency-Check, Dependabot).</li><li><b>IaC-сканирование</b> — Terraform, Kubernetes (Checkov, kube-bench).</li><li><b>Policy gates</b> — блокировка при критичных уязвимостях.</li></ul><p class="ok-line">Безопасность — на всех этапах, а не только перед релизом.</p>`},
+
+  {b:7,q:"Какая методология моделирования угроз использует STRIDE?",o:["OWASP SAMM","Моделирование угроз","CVSS","PTES"],a:1,
+   e:"<b>STRIDE</b> — модель угроз.",
+   theory:`<h4>💡 STRIDE</h4><ul><li><b>S</b>poofing — подделка идентичности.</li><li><b>T</b>ampering — изменение данных.</li><li><b>R</b>epudiation — отказ от авторства.</li><li><b>I</b>nformation disclosure — утечка.</li><li><b>D</b>enial of Service — отказ в обслуживании.</li><li><b>E</b>levation of privilege — повышение привилегий.</li></ul><p class="ok-line">Моделирование угроз: активы → DFD → угрозы (STRIDE) → оценка рисков (вероятность × влияние) → меры.</p>`},
+
+  {b:7,q:"Что нужно скрывать при противодействии сбору информации?",o:["Версии ПО и лишние заголовки","Все порты","DNS","HTTPS"],a:0,
+   e:"Скрывать версии и лишние заголовки.",
+   theory:`<h4>💡 Противодействие recon</h4><ul><li>Скрывать <b>Server</b>, <b>X-Powered-By</b>, версии ПО.</li><li>Кастомные страницы ошибок (без stack trace).</li><li>Минимум открытых портов и сервисов.</li><li>WAF, rate limiting, мониторинг сканирований.</li><li>Ограничение зонного трансфера DNS.</li><li>Не публиковать тестовые/админ-интерфейсы.</li></ul><p class="warn-line">Полностью скрыть всё невозможно, но снижение информации затрудняет атаку.</p>`},
+
+  {b:7,q:"С чего начинается анализ защищённости веб-ресурса?",o:["С эксплуатации","Со сбора информации","С отчёта","С retest"],a:1,
+   e:"Со <b>сбора информации</b>.",
+   theory:`<h4>💡 Методология анализа</h4><ol><li>Сбор информации (DNS, WHOIS, технологии, заголовки).</li><li>Инвентаризация компонентов (CMS, библиотеки, версии).</li><li>Сканирование и ручной анализ.</li><li>Проверка конфигурации и кода.</li><li>Тестирование уязвимостей (OWASP Top 10).</li><li>Оценка рисков и рекомендации.</li><li>Retest.</li></ol>`},
+
+  {b:7,q:"Какой сканер является сетевым?",o:["Acunetix","Nessus","Burp","ZAP"],a:1,
+   e:"<b>Nessus</b> — сетевой сканер.",
+   theory:`<h4>💡 Сканеры уязвимостей</h4><ul><li><b>Сетевые</b>: Nessus, OpenVAS, Qualys — порты, сервисы, CVE.</li><li><b>Веб-приложений</b>: Acunetix, Burp, ZAP, Nikto — XSS, SQLi, конфигурации.</li><li><b>SCA</b>: Dependency-Check, Dependabot — зависимости.</li><li><b>SAST</b>: SonarQube, Semgrep — код.</li></ul><p class="warn-line">Сканеры дают ложные срабатывания и не находят логические уязвимости. Ручной анализ обязателен.</p>`},
+
+  {b:7,q:"Где автоматические сканеры интегрируют в процесс?",o:["Только вручную","В CI/CD и регулярные проверки","Только после инцидента","Только в отчётах"],a:1,
+   e:"В <b>CI/CD и регулярные проверки</b>.",
+   theory:`<h4>💡 Интеграция сканеров</h4><ul><li><b>CI/CD</b>: SAST/DAST/SCA на коммитах, policy gates.</li><li><b>Регулярные проверки</b>: по расписанию, перед релизом.</li><li><b>Мониторинг</b>: непрерывное сканирование периметра.</li><li><b>Ручные методы</b>: логика, авторизация, SSRF/IDOR.</li></ul><p class="ok-line">Автоматизация + ручной анализ = максимальное покрытие.</p>`},
+
+  {b:8,q:"Почему отказались от SSL 2.0/3.0?",o:["Слабая криптография и уязвимости (POODLE)","Слишком медленный","Нет поддержки DNS","Не работает с HTTP"],a:0,
+   e:"SSL 2.0/3.0 — слабая криптография.",
+   theory:`<h4>💡 Устаревшие SSL/TLS</h4><ul><li><b>SSL 2.0/3.0</b>: слабая криптография, POODLE, downgrade.</li><li><b>TLS 1.0/1.1</b>: RC4, CBC, BEAST, Lucky13, отсутствие PFS.</li><li><b>Отказ</b>: RFC 8996, PCI DSS, современные браузеры.</li></ul><p class="ok-line">Современный минимум — TLS 1.2, рекомендуется TLS 1.3.</p>`},
+
+  {b:8,q:"Какая атака связана со сжатием в TLS?",o:["POODLE","CRIME/BREACH","Heartbleed","MITM"],a:1,
+   e:"<b>CRIME/BREACH</b> — сжатие.",
+   theory:`<h4>💡 Атаки на TLS</h4><ul><li><b>CRIME/BREACH</b> — эксплуатация сжатия (TLS-компрессия или HTTP-сжатие) для восстановления секретов.</li><li><b>POODLE</b> — SSL 3.0, padding oracle.</li><li><b>BEAST</b> — TLS 1.0 CBC.</li><li><b>Heartbleed</b> — уязвимость OpenSSL, утечка памяти.</li><li><b>Downgrade</b> — понижение версии.</li><li><b>SSL stripping</b> — подмена HTTPS на HTTP.</li></ul><p class="ok-line">Защита: TLS 1.2+/1.3, сильные шифры, HSTS, PFS, отключение сжатия, обновление библиотек.</p>`},
+
+  {b:8,q:"Что является источником уязвимостей веб-приложений?",o:["Ошибки кода, конфигурации, устаревшие компоненты","Только хакеры","Только сеть","Только БД"],a:0,
+   e:"Код, конфигурации, устаревшие компоненты.",
+   theory:`<h4>💡 Источники уязвимостей</h4><ul><li><b>Ошибки кода</b>: инъекции, XSS, логика.</li><li><b>Конфигурации</b>: дефолтные пароли, лишние службы.</li><li><b>Устаревшие компоненты</b>: известные CVE.</li><li><b>Недостаточная валидация</b>.</li><li><b>Человеческий фактор</b>: фишинг, слабые пароли.</li></ul><p class="ok-line">Классификация: OWASP Top 10, CWE, по типам (инъекции, XSS, CSRF, broken access control, misconfiguration, SSRF).</p>`},
+
+  {b:8,q:"Что оценивает CVSS?",o:["Критичность уязвимости","Скорость сети","Объём БД","Число пользователей"],a:0,
+   e:"CVSS — критичность уязвимости.",
+   theory:`<h4>💡 CVSS</h4><p><b>Common Vulnerability Scoring System</b> — шкала 0–10.</p><ul><li><b>Базовые метрики</b>: AV (вектор), AC (сложность), PR (привилегии), UI (взаимодействие), C/I/A (влияние).</li><li><b>Временные</b>: эксплуатируемость, уровень исправления.</li><li><b>Контекстные</b>: влияние на конкретную систему.</li></ul><p>Уровни: Critical (9.0–10), High (7.0–8.9), Medium (4.0–6.9), Low (0.1–3.9), None (0).</p>`},
+
+  {b:8,q:"Что такое CVE?",o:["Каталог идентификаторов уязвимостей","Язык программирования","Протокол","СУБД"],a:0,
+   e:"CVE — каталог уязвимостей.",
+   theory:`<h4>💡 CVE и NVD</h4><ul><li><b>CVE</b> — Common Vulnerabilities and Exposures, каталог идентификаторов (MITRE). Формат: CVE-2024-12345.</li><li><b>NVD</b> — National Vulnerability Database, база на основе CVE с CVSS, CPE, ссылками на патчи.</li><li><b>Дополнительно</b>: Exploit-DB, Vulners, vendor-advistory, OWASP.</li></ul><p class="ok-line">CVE — идентификатор, NVD — обогащённая база с оценками.</p>`},
+
+  {b:8,q:"Что такое NVD?",o:["База уязвимостей с CVSS и ссылками","Веб-сервер","firewall","DNS-сервер"],a:0,
+   e:"NVD — база с CVSS и ссылками.",
+   theory:`<h4>💡 NVD</h4><p><b>National Vulnerability Database</b> — база на основе CVE с:</p><ul><li>Оценками CVSS.</li><li>CPE (платформы).</li><li>Ссылками на патчи и advisories.</li><li>Классификацией CWE.</li></ul><p class="ok-line">NVD — основной источник для сканеров уязвимостей и SCA.</p>`},
+
+  {b:8,q:"Какой риск OWASP Top 10 связан с проверкой прав?",o:["Injection","Broken Access Control","SSRF","Logging Failures"],a:1,
+   e:"<b>Broken Access Control</b> — №1.",
+   theory:`<h4>💡 OWASP Top 10</h4><ol><li><b>Broken Access Control</b> — IDOR, отсутствие проверки прав.</li><li>Cryptographic Failures — слабое шифрование.</li><li>Injection — SQLi, XSS, command injection.</li><li>Insecure Design — ошибки проектирования.</li><li>Security Misconfiguration.</li><li>Vulnerable Components.</li><li>Authentication Failures.</li><li>Data Integrity Failures.</li><li>Logging Failures.</li><li>SSRF.</li></ol>`},
+
+  {b:8,q:"Что такое IDOR?",o:["Доступ к чужим объектам по изменению идентификатора","Атака на DNS","Шифрование","Балансировка"],a:0,
+   e:"IDOR — доступ к чужим объектам.",
+   theory:`<h4>💡 IDOR</h4><p><b>Insecure Direct Object Reference</b> — доступ к чужому объекту через изменение идентификатора.</p><ul><li>Пример: <code>/invoice?id=123</code> → <code>/invoice?id=124</code> — счёт другого пользователя.</li><li>Причина: отсутствие проверки авторизации на каждом объекте.</li><li>Защита: проверка прав на сервере для каждого запроса, UUID вместо последовательных ID (не замена авторизации).</li></ul><p class="warn-line">IDOR — частный случай Broken Access Control, №1 в OWASP Top 10.</p>`},
+
+  {b:8,q:"Что относится к Security Misconfiguration?",o:["Дефолтные пароли и лишние службы","Параметризованные запросы","MFA","HSTS"],a:0,
+   e:"Дефолтные пароли, лишние службы.",
+   theory:`<h4>💡 Security Misconfiguration</h4><ul><li>Дефолтные пароли и настройки.</li><li>Лишние службы/порты.</li><li>Подробные ошибки (stack trace).</li><li>Отсутствие hardening.</li><li>Устаревшие компоненты.</li><li>Открытые админ-интерфейсы.</li><li>Неправильные права файлов.</li></ul><p class="ok-line">Защита: базовые конфигурации, инвентаризация, SCA, обновления, минимальные привилегии.</p>`},
+
+  {b:8,q:"Какой общий метод защиты веб-приложений?",o:["Валидация ввода, разграничение прав, обновления, мониторинг","Отключение HTTPS","Хранение паролей в открытом виде","Отказ от журналов"],a:0,
+   e:"Комплекс мер защиты.",
+   theory:`<h4>💡 Общие методы защиты</h4><ul><li><b>Валидация ввода</b>, параметризация, escaping.</li><li><b>CSP</b>, HTTPS/HSTS, безопасные cookie.</li><li><b>MFA</b>, сильные пароли, хеширование bcrypt/Argon2.</li><li><b>Разграничение прав</b>, минимальные привилегии.</li><li><b>Обновления</b> компонентов, SCA.</li><li><b>Мониторинг</b> и логирование.</li><li><b>WAF</b>, rate limiting.</li><li><b>Secure SDLC</b>, DevSecOps, моделирование угроз.</li></ul>`}
+];
+
+/* ============================================================
+   СОСТОЯНИЕ + LOCALSTORAGE
+   ============================================================ */
+const STORAGE_KEY = 'websec_exam_v3';
+const S = {
+  mode:'test',
+  answers:new Array(QUESTIONS.length).fill(null),
+  checked:new Array(QUESTIONS.length).fill(false),
+  filter:'all',
+  onlyWrong:false,
+  cardIdx:0,
+  cardFlipped:false,
+  examActive:false,
+  examOrder:[],
+  examRemaining:30*60,
+  examDuration:30*60,
+  timerId:null,
+  openTheories:{},
+  theme:'auto'   // light | dark | auto
+};
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      answers:S.answers, checked:S.checked, filter:S.filter,
+      cardIdx:S.cardIdx, mode:S.mode, openTheories:S.openTheories,
+      theme:S.theme
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.answers)) S.answers = d.answers;
+    if(Array.isArray(d.checked)) S.checked = d.checked;
+    if(d.filter) S.filter = d.filter;
+    if(typeof d.cardIdx==='number') S.cardIdx = d.cardIdx;
+    if(d.openTheories) S.openTheories = d.openTheories;
+    if(d.theme) S.theme = d.theme;
+  }catch(e){}
+}
+
+/* ============================================================
+   ТЕМА
+   ============================================================ */
+function applyTheme(theme){
+  S.theme = theme;
+  const html = document.documentElement;
+  if(theme==='auto'){
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    html.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  } else {
+    html.setAttribute('data-theme', theme);
+  }
+  document.querySelectorAll('.theme-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.themeBtn===theme);
+  });
+  // Меняем theme-color meta
+  const isDark = html.getAttribute('data-theme')==='dark';
+  $('themeColorMeta').setAttribute('content', isDark ? '#0f172a' : '#f8fafc');
+  save();
+}
+// Следим за системной темой
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{
+  if(S.theme==='auto') applyTheme('auto');
+});
+
+/* ============================================================
+   DOM
+   ============================================================ */
+const $ = id=>document.getElementById(id);
+const quizEl=$('quiz'), cardsEl=$('cards'), resultEl=$('result'), barEl=$('bar');
+const answeredEl=$('answered'), correctEl=$('correct'), wrongEl=$('wrong'), totalEl=$('total');
+const timerEl=$('timer'), timerStat=$('timerStat'), controls=$('controls'), modeTitle=$('modeTitle');
+const bottomBar=$('bottomBar'), theoryModal=$('theoryModal'), modalBody=$('modalBody');
+totalEl.textContent = QUESTIONS.length;
+
+function fmtTime(sec){
+  sec=Math.max(0,Math.floor(sec));
+  return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+}
+function visibleTestIndexes(){
+  return QUESTIONS.map((_,i)=>i).filter(i=>{
+    if(S.filter!=='all' && QUESTIONS[i].b!==Number(S.filter)) return false;
+    if(S.onlyWrong && !(S.checked[i] && S.answers[i]!==QUESTIONS[i].a)) return false;
+    return true;
+  });
+}
+function visibleCardIndexes(){
+  return QUESTIONS.map((_,i)=>i).filter(i=> S.filter==='all' || QUESTIONS[i].b===Number(S.filter));
+}
+function theoryBlock(i){
+  const q = QUESTIONS[i];
+  return `<div class="theory show">${q.theory}</div>`;
+}
+
+/* ============================================================
+   РЕЖИМ ТЕСТ
+   ============================================================ */
+function renderTest(){
+  quizEl.classList.remove('hidden');
+  cardsEl.classList.add('hidden');
+  resultEl.classList.add('hidden');
+  controls.classList.remove('hidden');
+  bottomBar.classList.remove('show');
+  $('checkAll').classList.remove('hidden');
+  $('onlyWrong').classList.remove('hidden');
+  $('resetAll').classList.remove('hidden');
+  $('filter').classList.remove('hidden');
+
+  const idxs = visibleTestIndexes();
+  quizEl.innerHTML='';
+  if(!idxs.length){ quizEl.innerHTML='<div class="card">Нет вопросов.</div>'; updateStats(); return; }
+  idxs.forEach(i=>{
+    const q=QUESTIONS[i];
+    const card=document.createElement('div');
+    card.className='card'; card.dataset.idx=i;
+    card.innerHTML=`<div class="q-head"><div class="q-num">${i+1}</div>
+      <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b}</span></div></div>`;
+    const opts=document.createElement('div'); opts.className='options';
+    q.o.forEach((text,oi)=>{
+      const label=document.createElement('label'); label.className='opt';
+      const input=document.createElement('input');
+      input.type='radio'; input.name='q'+i; input.value=oi;
+      input.checked=S.answers[i]===oi;
+      if(S.checked[i]) label.classList.add('disabled');
+      input.addEventListener('change',()=>{ S.answers[i]=oi; save(); updateStats(); });
+      const span=document.createElement('span'); span.textContent=text;
+      label.appendChild(input); label.appendChild(span); opts.appendChild(label);
+    });
+    card.appendChild(opts);
+
+    const hintBtn=document.createElement('button');
+    hintBtn.className='hint-btn';
+    hintBtn.innerHTML='💡 Подсказка (полная теория)';
+    hintBtn.addEventListener('click',()=>{
+      const th=card.querySelector('.theory');
+      const open=th.classList.toggle('show');
+      hintBtn.classList.toggle('open',open);
+      hintBtn.innerHTML=open?'🔽 Скрыть теорию':'💡 Подсказка (полная теория)';
+      S.openTheories[i]=open;
+      save();
+    });
+    card.appendChild(hintBtn);
+
+    const thWrap=document.createElement('div');
+    thWrap.innerHTML=theoryBlock(i);
+    const th=thWrap.firstElementChild;
+    if(S.openTheories[i]){
+      th.classList.add('show');
+      hintBtn.classList.add('open');
+      hintBtn.innerHTML='🔽 Скрыть теорию';
+    }
+    card.appendChild(th);
+
+    const explain=document.createElement('div');
+    explain.className='explain'; explain.innerHTML=q.e;
+    card.appendChild(explain);
+
+    if(S.checked[i]) applyCheck(card,i);
+    quizEl.appendChild(card);
+  });
+  updateStats();
+}
+
+function applyCheck(card,i){
+  const q=QUESTIONS[i];
+  card.querySelectorAll('.opt').forEach((label,oi)=>{
+    label.classList.add('disabled');
+    label.querySelector('input').disabled=true;
+    if(oi===q.a) label.classList.add('correct');
+    if(oi===S.answers[i] && oi!==q.a) label.classList.add('wrong');
+  });
+  const ex=card.querySelector('.explain'); ex.classList.add('show');
+  ex.classList.add(S.answers[i]===q.a?'ok':'bad');
+  if(S.answers[i]!==q.a){
+    const b=document.createElement('span'); b.className='badge bad';
+    b.textContent='Верный: '+q.o[q.a];
+    card.querySelector('.q-text').appendChild(b);
+  }
+}
+function checkVisible(){
+  const idxs=visibleTestIndexes();
+  let un=0;
+  idxs.forEach(i=>{
+    if(S.answers[i]===null){un++;return;}
+    S.checked[i]=true;
+    const c=quizEl.querySelector(`.card[data-idx="${i}"]`);
+    if(c) applyCheck(c,i);
+  });
+  if(un>0) alert('Без ответа: '+un);
+  save(); updateStats(); showResult();
+}
+
+/* ============================================================
+   РЕЖИМ КАРТОЧКИ
+   ============================================================ */
+function renderCards(){
+  quizEl.classList.add('hidden');
+  cardsEl.classList.remove('hidden');
+  resultEl.classList.add('hidden');
+  controls.classList.remove('hidden');
+  $('filter').classList.remove('hidden');
+  $('checkAll').classList.add('hidden');
+  $('onlyWrong').classList.add('hidden');
+  $('resetAll').classList.add('hidden');
+  bottomBar.classList.add('show');
+
+  const idxs=visibleCardIndexes();
+  if(!idxs.length){ cardsEl.innerHTML='<div class="card">Нет карточек.</div>'; return; }
+  if(S.cardIdx>=idxs.length) S.cardIdx=0;
+  const i=idxs[S.cardIdx], q=QUESTIONS[i];
+  cardsEl.innerHTML=`
+    <div class="flash-wrap">
+      <div class="flash-counter">${S.cardIdx+1} / ${idxs.length}</div>
+      <div class="flash-card ${S.cardFlipped?'flipped':''}" id="flashCard">
+        <div class="flash-inner">
+          <div class="flash-face flash-front">
+            <div class="flash-topic">Блок ${q.b} · №${i+1}</div>
+            <div class="flash-q">${q.q}</div>
+            <div class="flash-hint">Тап — показать ответ</div>
+          </div>
+          <div class="flash-face flash-back">
+            <div class="flash-topic">Ответ</div>
+            <div class="flash-a">${q.e}</div>
+            <div class="correct-line">✅ ${q.o[q.a]}</div>
+            <button class="flash-theory-btn" id="flashTheoryBtn">📖 Открыть полную теорию</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  $('flashCard').addEventListener('click',(e)=>{
+    if(e.target.closest('#flashTheoryBtn')) return;
+    S.cardFlipped=!S.cardFlipped;
+    $('flashCard').classList.toggle('flipped');
+  });
+  $('flashTheoryBtn').addEventListener('click',(e)=>{
+    e.stopPropagation();
+    openTheoryModal(i);
+  });
+  updateStats();
+}
+function prevCard(){
+  const idxs=visibleCardIndexes(); if(!idxs.length)return;
+  S.cardIdx=(S.cardIdx-1+idxs.length)%idxs.length;
+  S.cardFlipped=false; save(); renderCards();
+}
+function nextCard(){
+  const idxs=visibleCardIndexes(); if(!idxs.length)return;
+  S.cardIdx=(S.cardIdx+1)%idxs.length;
+  S.cardFlipped=false; save(); renderCards();
+}
+
+/* ============================================================
+   МОДАЛЬНОЕ ОКНО
+   ============================================================ */
+function openTheoryModal(i){
+  const q=QUESTIONS[i];
+  modalBody.innerHTML=`<h4 style="margin:0 0 10px;font-size:15px;color:var(--accent)">Вопрос ${i+1}: ${q.q}</h4>${q.theory}`;
+  theoryModal.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeTheoryModal(){
+  theoryModal.classList.remove('show');
+  document.body.style.overflow='';
+}
+$('modalClose').addEventListener('click',closeTheoryModal);
+theoryModal.addEventListener('click',(e)=>{ if(e.target===theoryModal) closeTheoryModal(); });
+
+/* ============================================================
+   РЕЖИМ ЭКЗАМЕН
+   ============================================================ */
+function startExam(){
+  const count=20;
+  const pool=QUESTIONS.map((_,i)=>i);
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  S.examOrder=pool.slice(0,count);
+  S.answers=new Array(QUESTIONS.length).fill(null);
+  S.checked=new Array(QUESTIONS.length).fill(false);
+  S.openTheories={};
+  S.examActive=true;
+  S.examRemaining=S.examDuration;
+  resultEl.classList.add('hidden');
+  startTimer(); renderExam();
+}
+function startTimer(){
+  stopTimer(); updateTimerDisplay();
+  S.timerId=setInterval(()=>{
+    S.examRemaining--; updateTimerDisplay();
+    if(S.examRemaining<=0){ stopTimer(); alert('Время вышло!'); finishExam(); }
+  },1000);
+}
+function stopTimer(){ if(S.timerId){clearInterval(S.timerId);S.timerId=null;} }
+function updateTimerDisplay(){
+  timerEl.textContent=fmtTime(S.examRemaining);
+  timerStat.classList.toggle('danger',S.examRemaining<=60);
+}
+function renderExam(){
+  quizEl.classList.remove('hidden');
+  cardsEl.classList.add('hidden');
+  controls.classList.remove('hidden');
+  bottomBar.classList.remove('show');
+  $('filter').classList.add('hidden');
+  $('checkAll').classList.add('hidden');
+  $('onlyWrong').classList.add('hidden');
+  $('resetAll').classList.add('hidden');
+  quizEl.innerHTML='';
+  currentExamIndexes().forEach((i,pos)=>{
+    const q=QUESTIONS[i];
+    const card=document.createElement('div');
+    card.className='card'; card.dataset.idx=i;
+    card.innerHTML=`<div class="q-head"><div class="q-num">${pos+1}</div>
+      <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b}</span></div></div>`;
+    const opts=document.createElement('div'); opts.className='options';
+    q.o.forEach((text,oi)=>{
+      const label=document.createElement('label'); label.className='opt';
+      const input=document.createElement('input');
+      input.type='radio'; input.name='q'+i; input.value=oi;
+      input.checked=S.answers[i]===oi;
+      input.addEventListener('change',()=>{ S.answers[i]=oi; updateStats(); });
+      const span=document.createElement('span'); span.textContent=text;
+      label.appendChild(input); label.appendChild(span); opts.appendChild(label);
+    });
+    card.appendChild(opts);
+    const locked=document.createElement('div');
+    locked.style.cssText='margin-top:12px;padding:10px;border-radius:10px;background:rgba(148,163,184,.08);border:1px dashed var(--border);font-size:12px;color:var(--muted);text-align:center';
+    locked.textContent='🔒 Подсказка станет доступна после завершения экзамена';
+    card.appendChild(locked);
+    quizEl.appendChild(card);
+  });
+  updateStats();
+}
+function currentExamIndexes(){ return S.examOrder.slice(); }
+
+function finishExam(){
+  stopTimer(); S.examActive=false;
+  const idxs=currentExamIndexes();
+  let correct=0, un=0;
+  idxs.forEach(i=>{
+    if(S.answers[i]===null) un++;
+    else if(S.answers[i]===QUESTIONS[i].a) correct++;
+  });
+  quizEl.innerHTML='';
+  idxs.forEach((i,pos)=>{
+    const q=QUESTIONS[i];
+    const card=document.createElement('div');
+    card.className='card'; card.dataset.idx=i;
+    card.innerHTML=`<div class="q-head"><div class="q-num">${pos+1}</div>
+      <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b}</span></div></div>`;
+    const opts=document.createElement('div'); opts.className='options';
+    q.o.forEach((text,oi)=>{
+      const label=document.createElement('label');
+      label.className='opt disabled';
+      if(oi===q.a) label.classList.add('correct');
+      if(oi===S.answers[i] && oi!==q.a) label.classList.add('wrong');
+      const input=document.createElement('input');
+      input.type='radio'; input.checked=S.answers[i]===oi; input.disabled=true;
+      const span=document.createElement('span'); span.textContent=text;
+      label.appendChild(input); label.appendChild(span); opts.appendChild(label);
+    });
+    card.appendChild(opts);
+
+    const hintBtn=document.createElement('button');
+    hintBtn.className='hint-btn';
+    hintBtn.innerHTML='💡 Подсказка (полная теория)';
+    hintBtn.addEventListener('click',()=>{
+      const th=card.querySelector('.theory');
+      const open=th.classList.toggle('show');
+      hintBtn.classList.toggle('open',open);
+      hintBtn.innerHTML=open?'🔽 Скрыть теорию':'💡 Подсказка (полная теория)';
+    });
+    card.appendChild(hintBtn);
+    const thWrap=document.createElement('div');
+    thWrap.innerHTML=theoryBlock(i);
+    card.appendChild(thWrap.firstElementChild);
+
+    const ex=document.createElement('div');
+    ex.className='explain show '+(S.answers[i]===q.a?'ok':'bad');
+    ex.innerHTML=q.e;
+    card.appendChild(ex);
+    if(S.answers[i]!==q.a){
+      const b=document.createElement('span'); b.className='badge bad';
+      b.textContent='Верный: '+q.o[q.a];
+      card.querySelector('.q-text').appendChild(b);
+    }
+    quizEl.appendChild(card);
+  });
+
+  const pct=Math.round(correct/idxs.length*100);
+  let grade='Неудовлетворительно',color='var(--bad)';
+  if(pct>=90){grade='Отлично';color='var(--ok)';}
+  else if(pct>=75){grade='Хорошо';color='var(--accent)';}
+  else if(pct>=60){grade='Удовлетворительно';color='var(--warn)';}
+  resultEl.classList.remove('hidden');
+  resultEl.innerHTML=`
+    <h2>Результат экзамена</h2>
+    <div class="score" style="color:${color}">${pct}%</div>
+    <div class="grade">${grade} · верно ${correct} из ${idxs.length} · без ответа ${un}</div>
+    <div class="bar"><div style="width:${pct}%;background:${color}"></div></div>
+    <div style="font-size:12px;color:var(--muted)">Время: ${fmtTime(S.examDuration-S.examRemaining)}</div>
+    <div style="margin-top:14px"><button class="primary" id="againExam" style="width:100%">Пройти ещё раз</button></div>`;
+  $('againExam').addEventListener('click', startExam);
+  resultEl.scrollIntoView({behavior:'smooth',block:'start'});
+  updateStats();
+}
+function renderExamIdle(){
+  quizEl.classList.remove('hidden');
+  cardsEl.classList.add('hidden');
+  resultEl.classList.add('hidden');
+  controls.classList.remove('hidden');
+  bottomBar.classList.remove('show');
+  $('filter').classList.add('hidden');
+  $('checkAll').classList.add('hidden');
+  $('onlyWrong').classList.add('hidden');
+  $('resetAll').classList.remove('hidden');
+  timerEl.textContent=fmtTime(S.examDuration);
+  timerStat.classList.remove('danger');
+  quizEl.innerHTML=`
+    <div class="card" style="text-align:center;padding:36px 18px">
+      <h2 style="margin-top:0">🎓 Режим экзамена</h2>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 20px">
+        Случайные <b>20 вопросов</b> из 70. Время — <b>30 минут</b>.
+        Подсказки скрыты до завершения. Переключение режима прервёт попытку.
+      </p>
+      <button class="primary" id="beginExam" style="width:100%;padding:14px;font-size:16px">Начать экзамен</button>
+    </div>`;
+  $('beginExam').addEventListener('click', startExam);
+  updateStats();
+}
+
+/* ============================================================
+   СТАТИСТИКА / РЕЗУЛЬТАТ
+   ============================================================ */
+function updateStats(){
+  const answered=S.answers.filter(a=>a!==null).length;
+  const checked=S.checked.filter(Boolean).length;
+  const correct=S.checked.reduce((s,ch,i)=>s+(ch&&S.answers[i]===QUESTIONS[i].a?1:0),0);
+  const wrong=checked-correct;
+  answeredEl.textContent=answered;
+  correctEl.textContent=correct;
+  wrongEl.textContent=wrong;
+  let denom=QUESTIONS.length,num=answered;
+  if(S.mode==='exam'&&S.examActive){
+    denom=S.examOrder.length;
+    num=S.examOrder.filter(i=>S.answers[i]!==null).length;
+  }
+  barEl.style.width=(num/denom*100)+'%';
+}
+function showResult(){
+  const idxs=visibleTestIndexes().filter(i=>S.checked[i]);
+  if(!idxs.length){ resultEl.classList.add('hidden'); return; }
+  const correct=idxs.reduce((s,i)=>s+(S.answers[i]===QUESTIONS[i].a?1:0),0);
+  const pct=Math.round(correct/idxs.length*100);
+  let grade='Неудовлетворительно',color='var(--bad)';
+  if(pct>=90){grade='Отлично';color='var(--ok)';}
+  else if(pct>=75){grade='Хорошо';color='var(--accent)';}
+  else if(pct>=60){grade='Удовлетворительно';color='var(--warn)';}
+  resultEl.classList.remove('hidden');
+  resultEl.innerHTML=`
+    <h2>Результат</h2>
+    <div class="score" style="color:${color}">${pct}%</div>
+    <div class="grade">${grade} · верно ${correct} из ${idxs.length}</div>
+    <div class="bar"><div style="width:${pct}%;background:${color}"></div></div>`;
+  resultEl.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============================================================
+   ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
+   ============================================================ */
+function setMode(mode){
+  S.mode=mode;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  modeTitle.textContent=mode==='test'?'Тест':mode==='cards'?'Карточки':'Экзамен';
+  closeTheoryModal();
+  if(mode==='test'){
+    stopTimer(); timerStat.classList.add('hidden'); S.examActive=false;
+    renderTest();
+  } else if(mode==='cards'){
+    stopTimer(); timerStat.classList.add('hidden'); S.examActive=false;
+    renderCards();
+  } else {
+    timerStat.classList.remove('hidden');
+    if(!S.examActive) renderExamIdle(); else renderExam();
+  }
+  save();
+}
+
+/* ============================================================
+   ОБРАБОТЧИКИ
+   ============================================================ */
+document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.querySelectorAll('.theme-btn').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeBtn)));
+$('checkAll').addEventListener('click',()=>{ S.filter='all';S.onlyWrong=false;$('filter').value='all';renderTest();checkVisible(); });
+$('onlyWrong').addEventListener('click',()=>{ S.onlyWrong=!S.onlyWrong; renderTest(); });
+$('resetAll').addEventListener('click',()=>{
+  if(S.examActive && !confirm('Экзамен активен. Прервать?')) return;
+  stopTimer();
+  S.answers.fill(null); S.checked.fill(false);
+  S.onlyWrong=false; S.filter='all'; S.examActive=false;
+  S.cardIdx=0; S.cardFlipped=false; S.openTheories={};
+  $('filter').value='all';
+  resultEl.classList.add('hidden');
+  save();
+  if(S.mode==='test') renderTest();
+  else if(S.mode==='cards') renderCards();
+  else { renderExamIdle(); timerEl.textContent=fmtTime(S.examDuration); }
+});
+$('filter').addEventListener('change',e=>{
+  S.filter=e.target.value; S.onlyWrong=false; S.cardIdx=0; S.cardFlipped=false;
+  save();
+  if(S.mode==='test') renderTest();
+  else if(S.mode==='cards') renderCards();
+});
+$('bbPrev').addEventListener('click',prevCard);
+$('bbNext').addEventListener('click',nextCard);
+$('bbFlip').addEventListener('click',()=>{
+  S.cardFlipped=!S.cardFlipped;
+  const c=$('flashCard'); if(c) c.classList.toggle('flipped');
+});
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+load();
+applyTheme(S.theme || 'auto');
+timerStat.classList.add('hidden');
+setMode(S.mode||'test');
+</script>
+</body>
+</html>
