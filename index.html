@@ -201,7 +201,7 @@
     <div id="modalBody"></div>
   </div>
 </div>
-
+<div id="blockStats" class="block-stats hidden"></div>
 <footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · тема ☀️/🌙/⚙️ · прогресс сохраняется</footer>
 
 <script>
@@ -3445,6 +3445,7 @@ function updateStats(){
     num = S.examOrder.filter(i => S.answers[i] !== null).length;
   }
   barEl.style.width = (num / denom * 100) + '%';
+  renderBlockStats();
 }
 
 function showResult(){
@@ -3467,7 +3468,54 @@ function showResult(){
     <div style="font-size:12px;color:var(--muted)">Проверено: ${checked.length} из ${idxs.length} в блоке</div>`;
   resultEl.scrollIntoView({behavior:'smooth', block:'start'});
 }
+function renderBlockStats(){
+  const el = $('blockStats');
+  if(!el) return;
+  if(S.mode !== 'test'){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
 
+  const blocks = [
+    {n:1, name:'Основы веб'},
+    {n:2, name:'HTTP/кеш'},
+    {n:3, name:'Linux'},
+    {n:4, name:'БД/SQL'},
+    {n:5, name:'Право/Nmap/DNS'},
+    {n:6, name:'TLS/PKI'},
+    {n:7, name:'Пентест/OWASP'},
+    {n:8, name:'Уязвимости'}
+  ];
+
+  let html = '<h3>📊 Прогресс по блокам</h3>';
+  blocks.forEach(b => {
+    const idxs = QUESTIONS.map((_,i)=>i).filter(i => QUESTIONS[i].b === b.n);
+    const total = idxs.length;
+    const answered = idxs.filter(i => S.answers[i] !== null).length;
+    const checked = idxs.filter(i => S.checked[i]).length;
+    const correct = idxs.filter(i => S.checked[i] && S.answers[i] === QUESTIONS[i].a).length;
+    const pct = checked > 0 ? Math.round(correct / checked * 100) : 0;
+    const active = S.filter !== 'all' && Number(S.filter) === b.n;
+    html += `
+      <div class="block-stat clickable" data-block="${b.n}" style="${active?'background:var(--panel2)':''}">
+        <div class="bs-name">${b.n}. ${b.name}</div>
+        <div class="bs-bar"><div style="width:${total?answered/total*100:0}%"></div></div>
+        <div class="bs-num">${answered}/${total} · ✅${correct}${checked-correct>0?' ❌'+(checked-correct):''}</div>
+        <div class="bs-pct">${checked>0?pct+'%':'—'}</div>
+      </div>`;
+  });
+  el.innerHTML = html;
+
+  el.querySelectorAll('.block-stat').forEach(row => {
+    row.addEventListener('click', () => {
+      S.filter = String(row.dataset.block);
+      S.onlyWrong = false;
+      S.cardIdx = 0;
+      const sel = $('filter');
+      if(sel) sel.value = S.filter;
+      save();
+      renderTest();
+    });
+  });
+}
 /* ============================================================
    ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
    ============================================================ */
@@ -3480,6 +3528,7 @@ function setMode(mode){
   else if(mode === 'cards'){ stopTimer(); timerStat.classList.add('hidden'); S.examActive = false; renderCards(); }
   else { timerStat.classList.remove('hidden'); if(!S.examActive) renderExamIdle(); else renderExam(); }
   save();
+  renderBlockStats();
 }
 
 /* ============================================================
