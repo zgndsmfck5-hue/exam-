@@ -153,7 +153,7 @@
       <option value="7">7. Пентест/OWASP</option>
       <option value="8">8. Уязвимости</option>
     </select>
-    <button class="primary" id="checkAll">Проверить</button>
+    <button class="primary" id="checkAll">Проверить блок</button>
     <button class="ghost" id="onlyWrong">Ошибки</button>
     <button class="ghost" id="resetAll">Сброс</button>
   </div>
@@ -185,7 +185,7 @@
 
 <script>
 /* ============================================================
-   БАЗА ВОПРОСОВ (70) — оставлена без изменений
+   БАЗА ВОПРОСОВ (70) — с полной теорией
    ============================================================ */
 const QUESTIONS = [
   {b:1,q:"Кто инициирует запрос в модели «клиент-сервер»?",o:["Сервер","Клиент","База данных","Прокси"],a:1,e:"<b>Клиент</b> инициирует запрос, сервер отвечает.",theory:`<h4>💡 Клиент-сервер</h4><p><b>Клиент</b> — программа/устройство, которое отправляет запрос. <b>Сервер</b> — принимает, обрабатывает и возвращает ответ.</p><ul><li><b>Клиент</b>: инициирует соединение, формирует HTTP-запрос.</li><li><b>Сервер</b>: слушает порт, маршрутизирует запрос, возвращает ответ.</li><li><b>Приложение</b> — бизнес-логика (PHP, Python, Java, Node.js).</li><li><b>БД</b> — хранит данные, к ней обращается приложение.</li></ul><p class="ok-line">Запрос всегда начинает <b>клиент</b>.</p>`},
@@ -263,7 +263,7 @@ const QUESTIONS = [
 /* ============================================================
    СОСТОЯНИЕ + LOCALSTORAGE
    ============================================================ */
-const STORAGE_KEY='websec_exam_v4';
+const STORAGE_KEY='websec_exam_v5';
 const S={
   mode:'test',
   answers:new Array(QUESTIONS.length).fill(null),
@@ -312,7 +312,7 @@ totalEl.textContent=QUESTIONS.length;
 function fmtTime(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 
 /* ============================================================
-   ВАЖНО: видимые индексы + нумерация внутри блока
+   ВИДИМЫЕ ИНДЕКСЫ (строго по текущему фильтру)
    ============================================================ */
 function visibleTestIndexes(){
   return QUESTIONS.map((_,i)=>i).filter(i=>{
@@ -324,16 +324,16 @@ function visibleTestIndexes(){
 function visibleCardIndexes(){
   return QUESTIONS.map((_,i)=>i).filter(i=>S.filter==='all'||QUESTIONS[i].b===Number(S.filter));
 }
-/* Локальная нумерация: 1..N внутри выбранного блока */
-function localNumber(i){
-  const idxs = (S.mode==='test') ? visibleTestIndexes() : visibleCardIndexes();
-  const pos = idxs.indexOf(i);
-  return pos>=0 ? pos+1 : i+1;
-}
 function theoryBlock(i){return `<div class="theory">${QUESTIONS[i].theory}</div>`}
+function blockLabel(){
+  if(S.filter==='all') return 'Все блоки';
+  const b=Number(S.filter);
+  const names={1:'Основы веб',2:'HTTP/кеш',3:'Linux',4:'БД/SQL',5:'Право/Nmap/DNS',6:'TLS/PKI',7:'Пентест/OWASP',8:'Уязвимости'};
+  return 'Блок '+b+' · '+(names[b]||'');
+}
 
 /* ============================================================
-   РЕЖИМ ТЕСТ — нумерация 1..N, теория по кнопке, после проверки — разбор
+   РЕЖИМ ТЕСТ
    ============================================================ */
 function renderTest(){
   quizEl.classList.remove('hidden');cardsEl.classList.add('hidden');resultEl.classList.add('hidden');
@@ -343,15 +343,14 @@ function renderTest(){
 
   const idxs=visibleTestIndexes();
   quizEl.innerHTML='';
-  if(!idxs.length){quizEl.innerHTML='<div class="card">Нет вопросов.</div>';updateStats();return}
+  if(!idxs.length){quizEl.innerHTML='<div class="card">Нет вопросов по выбранному фильтру.</div>';updateStats();return}
 
   idxs.forEach((i,pos)=>{
     const q=QUESTIONS[i];
     const card=document.createElement('div');
     card.className='card';card.dataset.idx=i;
-    // Локальная нумерация 1..N
     card.innerHTML=`<div class="q-head"><div class="q-num">${pos+1}</div>
-      <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b} · вопрос ${i+1} в общем списке</span></div></div>`;
+      <div class="q-text">${q.q}<span class="q-topic">${blockLabel()} · вопрос ${i+1} в общем списке</span></div></div>`;
     const opts=document.createElement('div');opts.className='options';
     q.o.forEach((text,oi)=>{
       const label=document.createElement('label');label.className='opt';
@@ -365,7 +364,6 @@ function renderTest(){
     });
     card.appendChild(opts);
 
-    // Кнопка теории (всегда, в тесте)
     const hintBtn=document.createElement('button');
     hintBtn.className='hint-btn';
     hintBtn.innerHTML='💡 Теория';
@@ -408,20 +406,23 @@ function applyCheck(card,i){
   }
 }
 
+/* ГЛАВНОЕ ИСПРАВЛЕНИЕ: проверяем только текущий блок, фильтр не сбрасываем */
 function checkVisible(){
-  const idxs=visibleTestIndexes();let un=0;
+  const idxs=visibleTestIndexes();   // строго текущий фильтр
+  if(!idxs.length){alert('Нет вопросов для проверки');return}
+  let un=0;
   idxs.forEach(i=>{
     if(S.answers[i]===null){un++;return}
     S.checked[i]=true;
     const c=quizEl.querySelector(`.card[data-idx="${i}"]`);
     if(c)applyCheck(c,i);
   });
-  if(un>0)alert('Без ответа: '+un);
+  if(un>0)alert('Без ответа в этом блоке: '+un+' из '+idxs.length);
   save();updateStats();showResult();
 }
 
 /* ============================================================
-   КАРТОЧКИ — локальная нумерация
+   КАРТОЧКИ
    ============================================================ */
 function renderCards(){
   quizEl.classList.add('hidden');cardsEl.classList.remove('hidden');resultEl.classList.add('hidden');
@@ -430,16 +431,16 @@ function renderCards(){
   $('resetAll').classList.add('hidden');bottomBar.classList.add('show');
 
   const idxs=visibleCardIndexes();
-  if(!idxs.length){cardsEl.innerHTML='<div class="card">Нет карточек.</div>';return}
+  if(!idxs.length){cardsEl.innerHTML='<div class="card">Нет карточек по выбранному фильтру.</div>';return}
   if(S.cardIdx>=idxs.length)S.cardIdx=0;
   const i=idxs[S.cardIdx],q=QUESTIONS[i];
   cardsEl.innerHTML=`
     <div class="flash-wrap">
-      <div class="flash-counter">Карточка ${S.cardIdx+1} / ${idxs.length}</div>
+      <div class="flash-counter">${blockLabel()} · карточка ${S.cardIdx+1} / ${idxs.length}</div>
       <div class="flash-card ${S.cardFlipped?'flipped':''}" id="flashCard">
         <div class="flash-inner">
           <div class="flash-face flash-front">
-            <div class="flash-topic">Блок ${q.b} · ${S.cardIdx+1} из ${idxs.length}</div>
+            <div class="flash-topic">${blockLabel()} · ${S.cardIdx+1} из ${idxs.length}</div>
             <div class="flash-q">${q.q}</div>
             <div class="flash-hint">Тап — показать ответ</div>
           </div>
@@ -475,7 +476,7 @@ $('modalClose').addEventListener('click',closeTheoryModal);
 theoryModal.addEventListener('click',(e)=>{if(e.target===theoryModal)closeTheoryModal()});
 
 /* ============================================================
-   ЭКЗАМЕН — теория скрыта до финиша, нумерация 1..20
+   ЭКЗАМЕН
    ============================================================ */
 function startExam(){
   const count=20;
@@ -503,7 +504,6 @@ function renderExam(){
     const q=QUESTIONS[i];
     const card=document.createElement('div');
     card.className='card';card.dataset.idx=i;
-    // В экзамене нумерация 1..20
     card.innerHTML=`<div class="q-head"><div class="q-num">${pos+1}</div>
       <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b}</span></div></div>`;
     const opts=document.createElement('div');opts.className='options';
@@ -517,7 +517,6 @@ function renderExam(){
       label.appendChild(input);label.appendChild(span);opts.appendChild(label);
     });
     card.appendChild(opts);
-    // Теория заблокирована до финиша
     const locked=document.createElement('div');
     locked.style.cssText='margin-top:12px;padding:10px;border-radius:10px;background:rgba(148,163,184,.08);border:1px dashed var(--border);font-size:12px;color:var(--muted);text-align:center';
     locked.textContent='🔒 Теория станет доступна после завершения экзамена';
@@ -536,7 +535,6 @@ function finishExam(){
     if(S.answers[i]===null)un++;
     else if(S.answers[i]===QUESTIONS[i].a)correct++;
   });
-  // Полный разбор: правильные / неправильные + теория по кнопке
   quizEl.innerHTML='';
   idxs.forEach((i,pos)=>{
     const q=QUESTIONS[i];
@@ -558,7 +556,6 @@ function finishExam(){
     });
     card.appendChild(opts);
 
-    // Кнопка теории
     const hintBtn=document.createElement('button');
     hintBtn.className='hint-btn';
     hintBtn.innerHTML='💡 Теория';
@@ -626,7 +623,7 @@ function renderExamIdle(){
 }
 
 /* ============================================================
-   СТАТИСТИКА
+   СТАТИСТИКА / РЕЗУЛЬТАТ (только по текущему блоку)
    ============================================================ */
 function updateStats(){
   const answered=S.answers.filter(a=>a!==null).length;
@@ -641,21 +638,26 @@ function updateStats(){
   }
   barEl.style.width=(num/denom*100)+'%';
 }
+
+/* showResult — строго по текущему фильтру */
 function showResult(){
-  const idxs=visibleTestIndexes().filter(i=>S.checked[i]);
-  if(!idxs.length){resultEl.classList.add('hidden');return}
-  const correct=idxs.reduce((s,i)=>s+(S.answers[i]===QUESTIONS[i].a?1:0),0);
-  const pct=Math.round(correct/idxs.length*100);
+  const idxs=visibleTestIndexes();
+  const checked=idxs.filter(i=>S.checked[i]);
+  if(!checked.length){resultEl.classList.add('hidden');return}
+  const correct=checked.reduce((s,i)=>s+(S.answers[i]===QUESTIONS[i].a?1:0),0);
+  const pct=Math.round(correct/checked.length*100);
   let grade='Неудовлетворительно',color='var(--bad)';
   if(pct>=90){grade='Отлично';color='var(--ok)'}
   else if(pct>=75){grade='Хорошо';color='var(--accent)'}
   else if(pct>=60){grade='Удовлетворительно';color='var(--warn)'}
+  const unanswered=idxs.length-checked.length;
   resultEl.classList.remove('hidden');
   resultEl.innerHTML=`
-    <h2>Результат</h2>
+    <h2>Результат · ${blockLabel()}</h2>
     <div class="score" style="color:${color}">${pct}%</div>
-    <div class="grade">${grade} · верно ${correct} из ${idxs.length}</div>
-    <div class="bar"><div style="width:${pct}%;background:${color}"></div></div>`;
+    <div class="grade">${grade} · верно ${correct} из ${checked.length}${unanswered>0?' · без ответа '+unanswered:''}</div>
+    <div class="bar"><div style="width:${pct}%;background:${color}"></div></div>
+    <div style="font-size:12px;color:var(--muted)">Проверено: ${checked.length} из ${idxs.length} в блоке</div>`;
   resultEl.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
@@ -678,19 +680,37 @@ function setMode(mode){
    ============================================================ */
 document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 document.querySelectorAll('.theme-btn').forEach(b=>b.addEventListener('click',()=>applyTheme(b.dataset.themeBtn)));
-$('checkAll').addEventListener('click',()=>{S.filter='all';S.onlyWrong=false;$('filter').value='all';renderTest();checkVisible()});
+
+/* Проверить блок — БЕЗ сброса фильтра */
+$('checkAll').addEventListener('click',()=>{
+  checkVisible();
+});
+
 $('onlyWrong').addEventListener('click',()=>{S.onlyWrong=!S.onlyWrong;renderTest()});
+
 $('resetAll').addEventListener('click',()=>{
   if(S.examActive&&!confirm('Экзамен активен. Прервать?'))return;
-  stopTimer();S.answers.fill(null);S.checked.fill(false);S.onlyWrong=false;S.filter='all';S.examActive=false;
-  S.cardIdx=0;S.cardFlipped=false;S.openTheories={};$('filter').value='all';resultEl.classList.add('hidden');save();
-  if(S.mode==='test')renderTest();else if(S.mode==='cards')renderCards();
+  stopTimer();
+  // Сбрасываем только текущий блок (или всё, если фильтр all)
+  const idxs=visibleTestIndexes();
+  idxs.forEach(i=>{S.answers[i]=null;S.checked[i]=false;delete S.openTheories[i]});
+  S.onlyWrong=false;
+  resultEl.classList.add('hidden');
+  save();
+  if(S.mode==='test')renderTest();
+  else if(S.mode==='cards')renderCards();
   else{renderExamIdle();timerEl.textContent=fmtTime(S.examDuration)}
 });
+
 $('filter').addEventListener('change',e=>{
-  S.filter=e.target.value;S.onlyWrong=false;S.cardIdx=0;S.cardFlipped=false;save();
-  if(S.mode==='test')renderTest();else if(S.mode==='cards')renderCards();
+  S.filter=e.target.value;
+  S.onlyWrong=false;S.cardIdx=0;S.cardFlipped=false;
+  resultEl.classList.add('hidden');
+  save();
+  if(S.mode==='test')renderTest();
+  else if(S.mode==='cards')renderCards();
 });
+
 $('bbPrev').addEventListener('click',prevCard);
 $('bbNext').addEventListener('click',nextCard);
 $('bbFlip').addEventListener('click',()=>{S.cardFlipped=!S.cardFlipped;const c=$('flashCard');if(c)c.classList.toggle('flipped')});
@@ -701,6 +721,8 @@ $('bbFlip').addEventListener('click',()=>{S.cardFlipped=!S.cardFlipped;const c=$
 load();
 applyTheme(S.theme||'auto');
 timerStat.classList.add('hidden');
+// Восстанавливаем селект из сохранённого фильтра
+$('filter').value = S.filter || 'all';
 setMode(S.mode||'test');
 </script>
 </body>
