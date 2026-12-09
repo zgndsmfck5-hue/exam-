@@ -111,11 +111,6 @@
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;position:sticky;top:0;background:var(--panel);padding-top:4px;z-index:1}
   .modal-head h3{margin:0;font-size:17px;color:var(--warn)}
   .modal-close{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  @media (min-width:768px){main{padding:24px 24px 100px}.card{padding:22px 26px}.q-text{font-size:17px}h1{font-size:19px}}
-  @media (min-width:1024px){.toolbar select{flex:0 0 260px}.modes{max-width:640px;margin-left:auto;margin-right:auto}.flash-card{min-height:420px}.flash-q{font-size:21px}}
-  @media (max-width:600px){h1{font-size:15px}.head-inner{flex-direction:column;align-items:flex-start;gap:8px}.stats{width:100%;justify-content:space-between}.stat{font-size:11px;padding:4px 7px}.mode-btn{font-size:13px;padding:10px 4px;min-height:42px}.q-text{font-size:15px}.card{padding:14px 14px}.flash-q{font-size:17px}.flash-face{padding:18px 16px}.flash-inner{min-height:360px}.toolbar select{flex:1 1 100%}.toolbar button{flex:1 1 calc(50% - 4px)}}
-  @media (max-width:380px){.stat{font-size:10px;padding:3px 6px}.q-num{font-size:12px;padding:3px 8px}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   /* Прогресс по блокам */
   .block-stats{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
   .block-stats h3{margin:0 0 12px;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:6px}
@@ -128,12 +123,11 @@
   .block-stat .bs-pct{flex:0 0 42px;text-align:right;font-weight:700;color:var(--accent);font-size:12px}
   .block-stat.clickable{cursor:pointer;transition:.15s;border-radius:8px;padding-left:6px;padding-right:6px}
   .block-stat.clickable:hover{background:var(--panel2)}
-  @media (max-width:600px){
-    .block-stat{flex-wrap:wrap;gap:6px}
-    .block-stat .bs-name{flex:1 1 100%;font-size:12px}
-    .block-stat .bs-bar{flex:1 1 auto}
-    .block-stat .bs-num{font-size:11px}
-  }
+  @media (min-width:768px){main{padding:24px 24px 100px}.card{padding:22px 26px}.q-text{font-size:17px}h1{font-size:19px}}
+  @media (min-width:1024px){.toolbar select{flex:0 0 260px}.modes{max-width:640px;margin-left:auto;margin-right:auto}.flash-card{min-height:420px}.flash-q{font-size:21px}}
+  @media (max-width:600px){h1{font-size:15px}.head-inner{flex-direction:column;align-items:flex-start;gap:8px}.stats{width:100%;justify-content:space-between}.stat{font-size:11px;padding:4px 7px}.mode-btn{font-size:13px;padding:10px 4px;min-height:42px}.q-text{font-size:15px}.card{padding:14px 14px}.flash-q{font-size:17px}.flash-face{padding:18px 16px}.flash-inner{min-height:360px}.toolbar select{flex:1 1 100%}.toolbar button{flex:1 1 calc(50% - 4px)}.block-stat{flex-wrap:wrap;gap:6px}.block-stat .bs-name{flex:1 1 100%;font-size:12px}.block-stat .bs-bar{flex:1 1 auto}.block-stat .bs-num{font-size:11px}}
+  @media (max-width:380px){.stat{font-size:10px;padding:3px 6px}.q-num{font-size:12px;padding:3px 8px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -180,6 +174,7 @@
   </div>
 
   <div class="progress"><div id="bar"></div></div>
+  <div id="blockStats" class="block-stats hidden"></div>
   <div id="result" class="result hidden"></div>
 
   <div id="quiz"></div>
@@ -201,13 +196,12 @@
     <div id="modalBody"></div>
   </div>
 </div>
-<div id="blockStats" class="block-stats hidden"></div>
-<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · тема ☀️/🌙/⚙️ · прогресс сохраняется</footer>
+
+<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · варианты перемешиваются · тема ☀️/🌙/⚙️ · прогресс сохраняется</footer>
 
 <script>
   /* ============================================================
-   БАЗА ВОПРОСОВ (70) — блоками
-   Блок 1. Основы веб-технологий (1–10)
+   БАЗА ВОПРОСОВ (70)
    ============================================================ */
 const QUESTIONS = [
 
@@ -864,7 +858,7 @@ header("Location: /page?lang=" . $lang);</code></pre>
   e: "<b>no-store</b> — полный запрет кеширования, в том числе в браузере и на прокси.",
   theory: `
     <h4>💡 Управление кешированием</h4>
-    <p><b>Определение.</b> Кеширование снижает нагрузку и задержку, но для конфиденциальных данных его нужно严格控制.</p>
+    <p><b>Определение.</b> Кеширование снижает нагрузку и задержку, но для конфиденциальных данных его нужно строго контролировать.</p>
     <h5>Директивы Cache-Control</h5>
     <ul>
       <li><b>no-store</b> — не сохранять нигде (браузер, прокси, CDN). Для банковских страниц, админок, токенов.</li>
@@ -3040,9 +3034,19 @@ GET /profile/456      → профиль чужого пользователя</
 ];
 
 /* ============================================================
-   СОСТОЯНИЕ + LOCALSTORAGE
+   ПЕРЕМЕШИВАНИЕ
    ============================================================ */
-const STORAGE_KEY = 'websec_exam_v6';
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const STORAGE_KEY = 'websec_exam_v7';
+
 const S = {
   mode: 'test',
   answers: new Array(QUESTIONS.length).fill(null),
@@ -3057,15 +3061,30 @@ const S = {
   examDuration: 30*60,
   timerId: null,
   openTheories: {},
+  shuffledOptions: {},
   theme: 'auto'
 };
+
+function getShuffledOptions(i){
+  if(!S.shuffledOptions) S.shuffledOptions = {};
+  if(!S.shuffledOptions[i]){
+    S.shuffledOptions[i] = shuffle(QUESTIONS[i].o.map((_,k)=>k));
+  }
+  return S.shuffledOptions[i];
+}
+function isCorrectChoice(i, chosenDisplayIdx){
+  if(chosenDisplayIdx === null || chosenDisplayIdx === undefined) return false;
+  const order = getShuffledOptions(i);
+  return order[chosenDisplayIdx] === QUESTIONS[i].a;
+}
+function correctAnswerText(i){ return QUESTIONS[i].o[QUESTIONS[i].a]; }
 
 function save(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       answers: S.answers, checked: S.checked, filter: S.filter,
       cardIdx: S.cardIdx, mode: S.mode, openTheories: S.openTheories,
-      theme: S.theme
+      theme: S.theme, shuffledOptions: S.shuffledOptions
     }));
   }catch(e){}
 }
@@ -3079,6 +3098,7 @@ function load(){
     if(d.filter) S.filter = d.filter;
     if(typeof d.cardIdx === 'number') S.cardIdx = d.cardIdx;
     if(d.openTheories) S.openTheories = d.openTheories;
+    if(d.shuffledOptions) S.shuffledOptions = d.shuffledOptions;
     if(d.theme) S.theme = d.theme;
   }catch(e){}
 }
@@ -3120,7 +3140,7 @@ function fmtTime(sec){ sec = Math.max(0, Math.floor(sec)); return String(Math.fl
 function visibleTestIndexes(){
   return QUESTIONS.map((_,i) => i).filter(i => {
     if(S.filter !== 'all' && QUESTIONS[i].b !== Number(S.filter)) return false;
-    if(S.onlyWrong && !(S.checked[i] && S.answers[i] !== QUESTIONS[i].a)) return false;
+    if(S.onlyWrong && !(S.checked[i] && !isCorrectChoice(i, S.answers[i]))) return false;
     return true;
   });
 }
@@ -3155,13 +3175,15 @@ function renderTest(){
     card.innerHTML = `<div class="q-head"><div class="q-num">${pos+1}</div>
       <div class="q-text">${q.q}<span class="q-topic">${blockLabel()} · вопрос ${i+1} в общем списке</span></div></div>`;
     const opts = document.createElement('div'); opts.className = 'options';
-    q.o.forEach((text,oi) => {
+    const order = getShuffledOptions(i);
+    order.forEach((realIdx, displayIdx) => {
+      const text = q.o[realIdx];
       const label = document.createElement('label'); label.className = 'opt';
       const input = document.createElement('input');
-      input.type = 'radio'; input.name = 'q' + i; input.value = oi;
-      input.checked = S.answers[i] === oi;
+      input.type = 'radio'; input.name = 'q' + i; input.value = displayIdx;
+      input.checked = S.answers[i] === displayIdx;
       if(S.checked[i]) label.classList.add('disabled');
-      input.addEventListener('change', () => { S.answers[i] = oi; save(); updateStats(); });
+      input.addEventListener('change', () => { S.answers[i] = displayIdx; save(); updateStats(); });
       const span = document.createElement('span'); span.textContent = text;
       label.appendChild(input); label.appendChild(span); opts.appendChild(label);
     });
@@ -3194,17 +3216,20 @@ function renderTest(){
 
 function applyCheck(card, i){
   const q = QUESTIONS[i];
-  card.querySelectorAll('.opt').forEach((label,oi) => {
+  const order = getShuffledOptions(i);
+  const correctDisplayIdx = order.indexOf(q.a);
+  card.querySelectorAll('.opt').forEach((label, displayIdx) => {
     label.classList.add('disabled');
     label.querySelector('input').disabled = true;
-    if(oi === q.a) label.classList.add('correct');
-    if(oi === S.answers[i] && oi !== q.a) label.classList.add('wrong');
+    if(displayIdx === correctDisplayIdx) label.classList.add('correct');
+    if(displayIdx === S.answers[i] && displayIdx !== correctDisplayIdx) label.classList.add('wrong');
   });
   const ex = card.querySelector('.explain'); ex.classList.add('show');
-  ex.classList.add(S.answers[i] === q.a ? 'ok' : 'bad');
-  if(S.answers[i] !== q.a){
+  const ok = S.answers[i] === correctDisplayIdx;
+  ex.classList.add(ok ? 'ok' : 'bad');
+  if(!ok){
     const b = document.createElement('span'); b.className = 'badge bad';
-    b.textContent = 'Верный: ' + q.o[q.a];
+    b.textContent = 'Верный: ' + correctAnswerText(i);
     card.querySelector('.q-text').appendChild(b);
   }
 }
@@ -3249,7 +3274,7 @@ function renderCards(){
           <div class="flash-face flash-back">
             <div class="flash-topic">Ответ</div>
             <div class="flash-a">${q.e}</div>
-            <div class="correct-line">✅ ${q.o[q.a]}</div>
+            <div class="correct-line">✅ ${correctAnswerText(i)}</div>
             <button class="flash-theory-btn" id="flashTheoryBtn">📖 Открыть полную теорию</button>
           </div>
         </div>
@@ -3288,6 +3313,7 @@ function startExam(){
   S.answers = new Array(QUESTIONS.length).fill(null);
   S.checked = new Array(QUESTIONS.length).fill(false);
   S.openTheories = {};
+  S.shuffledOptions = {};
   S.examActive = true; S.examRemaining = S.examDuration;
   resultEl.classList.add('hidden');
   startTimer(); renderExam();
@@ -3315,12 +3341,14 @@ function renderExam(){
     card.innerHTML = `<div class="q-head"><div class="q-num">${pos+1}</div>
       <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b}</span></div></div>`;
     const opts = document.createElement('div'); opts.className = 'options';
-    q.o.forEach((text,oi) => {
+    const order = getShuffledOptions(i);
+    order.forEach((realIdx, displayIdx) => {
+      const text = q.o[realIdx];
       const label = document.createElement('label'); label.className = 'opt';
       const input = document.createElement('input');
-      input.type = 'radio'; input.name = 'q' + i; input.value = oi;
-      input.checked = S.answers[i] === oi;
-      input.addEventListener('change', () => { S.answers[i] = oi; updateStats(); });
+      input.type = 'radio'; input.name = 'q' + i; input.value = displayIdx;
+      input.checked = S.answers[i] === displayIdx;
+      input.addEventListener('change', () => { S.answers[i] = displayIdx; updateStats(); });
       const span = document.createElement('span'); span.textContent = text;
       label.appendChild(input); label.appendChild(span); opts.appendChild(label);
     });
@@ -3341,24 +3369,27 @@ function finishExam(){
   let correct = 0, un = 0;
   idxs.forEach(i => {
     if(S.answers[i] === null) un++;
-    else if(S.answers[i] === QUESTIONS[i].a) correct++;
+    else if(isCorrectChoice(i, S.answers[i])) correct++;
   });
   quizEl.innerHTML = '';
   idxs.forEach((i,pos) => {
     const q = QUESTIONS[i];
     const card = document.createElement('div');
     card.className = 'card'; card.dataset.idx = i;
-    const isCorrect = S.answers[i] === q.a;
+    const isCorrect = isCorrectChoice(i, S.answers[i]);
     card.innerHTML = `<div class="q-head"><div class="q-num" style="border-color:${isCorrect?'var(--ok)':'var(--bad)'};color:${isCorrect?'var(--ok)':'var(--bad)'}">${pos+1}</div>
       <div class="q-text">${q.q}<span class="q-topic">Блок ${q.b} · ${isCorrect?'✅ верно':'❌ неверно'}</span></div></div>`;
     const opts = document.createElement('div'); opts.className = 'options';
-    q.o.forEach((text,oi) => {
+    const order = getShuffledOptions(i);
+    const correctDisplayIdx = order.indexOf(q.a);
+    order.forEach((realIdx, displayIdx) => {
+      const text = q.o[realIdx];
       const label = document.createElement('label');
       label.className = 'opt disabled';
-      if(oi === q.a) label.classList.add('correct');
-      if(oi === S.answers[i] && oi !== q.a) label.classList.add('wrong');
+      if(displayIdx === correctDisplayIdx) label.classList.add('correct');
+      if(displayIdx === S.answers[i] && displayIdx !== correctDisplayIdx) label.classList.add('wrong');
       const input = document.createElement('input');
-      input.type = 'radio'; input.checked = S.answers[i] === oi; input.disabled = true;
+      input.type = 'radio'; input.checked = S.answers[i] === displayIdx; input.disabled = true;
       const span = document.createElement('span'); span.textContent = text;
       label.appendChild(input); label.appendChild(span); opts.appendChild(label);
     });
@@ -3383,7 +3414,7 @@ function finishExam(){
     card.appendChild(ex);
     if(!isCorrect){
       const b = document.createElement('span'); b.className = 'badge bad';
-      b.textContent = 'Верный: ' + q.o[q.a];
+      b.textContent = 'Верный: ' + correctAnswerText(i);
       card.querySelector('.q-text').appendChild(b);
     }
     quizEl.appendChild(card);
@@ -3436,7 +3467,7 @@ function renderExamIdle(){
 function updateStats(){
   const answered = S.answers.filter(a => a !== null).length;
   const checked = S.checked.filter(Boolean).length;
-  const correct = S.checked.reduce((s,ch,i) => s + (ch && S.answers[i] === QUESTIONS[i].a ? 1 : 0), 0);
+  const correct = S.checked.reduce((s,ch,i) => s + (ch && isCorrectChoice(i, S.answers[i]) ? 1 : 0), 0);
   const wrong = checked - correct;
   answeredEl.textContent = answered; correctEl.textContent = correct; wrongEl.textContent = wrong;
   let denom = QUESTIONS.length, num = answered;
@@ -3452,7 +3483,7 @@ function showResult(){
   const idxs = visibleTestIndexes();
   const checked = idxs.filter(i => S.checked[i]);
   if(!checked.length){ resultEl.classList.add('hidden'); return; }
-  const correct = checked.reduce((s,i) => s + (S.answers[i] === QUESTIONS[i].a ? 1 : 0), 0);
+  const correct = checked.reduce((s,i) => s + (isCorrectChoice(i, S.answers[i]) ? 1 : 0), 0);
   const pct = Math.round(correct / checked.length * 100);
   let grade = 'Неудовлетворительно', color = 'var(--bad)';
   if(pct >= 90){ grade = 'Отлично'; color = 'var(--ok)'; }
@@ -3468,6 +3499,8 @@ function showResult(){
     <div style="font-size:12px;color:var(--muted)">Проверено: ${checked.length} из ${idxs.length} в блоке</div>`;
   resultEl.scrollIntoView({behavior:'smooth', block:'start'});
 }
+
+/* Прогресс по блокам */
 function renderBlockStats(){
   const el = $('blockStats');
   if(!el) return;
@@ -3475,14 +3508,9 @@ function renderBlockStats(){
   el.classList.remove('hidden');
 
   const blocks = [
-    {n:1, name:'Основы веб'},
-    {n:2, name:'HTTP/кеш'},
-    {n:3, name:'Linux'},
-    {n:4, name:'БД/SQL'},
-    {n:5, name:'Право/Nmap/DNS'},
-    {n:6, name:'TLS/PKI'},
-    {n:7, name:'Пентест/OWASP'},
-    {n:8, name:'Уязвимости'}
+    {n:1, name:'Основы веб'}, {n:2, name:'HTTP/кеш'}, {n:3, name:'Linux'},
+    {n:4, name:'БД/SQL'}, {n:5, name:'Право/Nmap/DNS'}, {n:6, name:'TLS/PKI'},
+    {n:7, name:'Пентест/OWASP'}, {n:8, name:'Уязвимости'}
   ];
 
   let html = '<h3>📊 Прогресс по блокам</h3>';
@@ -3491,7 +3519,7 @@ function renderBlockStats(){
     const total = idxs.length;
     const answered = idxs.filter(i => S.answers[i] !== null).length;
     const checked = idxs.filter(i => S.checked[i]).length;
-    const correct = idxs.filter(i => S.checked[i] && S.answers[i] === QUESTIONS[i].a).length;
+    const correct = idxs.filter(i => S.checked[i] && isCorrectChoice(i, S.answers[i])).length;
     const pct = checked > 0 ? Math.round(correct / checked * 100) : 0;
     const active = S.filter !== 'all' && Number(S.filter) === b.n;
     html += `
@@ -3516,6 +3544,7 @@ function renderBlockStats(){
     });
   });
 }
+
 /* ============================================================
    ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ
    ============================================================ */
