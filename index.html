@@ -130,7 +130,7 @@
 </style>
 </head>
 <body>
-  
+ 
 <header>
   <div class="head-inner">
     <h1>🛡️ <span id="modeTitle">Тест</span></h1>
@@ -171,6 +171,7 @@
     <button class="ghost" id="onlyWrong">Ошибки</button>
     <button class="ghost" id="resetAll">Сброс</button>
     <button class="ghost" id="reshuffle">🔀 Перемешать</button>
+    <button class="primary hidden" id="finishExamBtn">🏁 Завершить экзамен</button>
   </div>
 
   <div class="progress"><div id="bar"></div></div>
@@ -197,7 +198,7 @@
   </div>
 </div>
 
-<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · 🔀 вопросы и варианты перемешиваются · тема ☀️/🌙/⚙️</footer>
+<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · 🔀 перемешивание · 🏁 досрочное завершение · тема ☀️/🌙/⚙️</footer>
 
 <script>
   /* ============================================================
@@ -3132,7 +3133,6 @@ function visibleTestIndexes(){
     if(S.onlyWrong && !(S.checked[i] && !isCorrectChoice(i, S.answers[i]))) return false;
     return true;
   });
-  // Перемешиваем порядок вопросов внутри блока
   if(!S.questionOrder) S.questionOrder = {};
   const key = S.filter + '|' + (S.onlyWrong ? 'w' : 'a');
   if(!S.questionOrder[key]){
@@ -3162,7 +3162,7 @@ function renderTest(){
   controls.classList.remove('hidden'); bottomBar.classList.remove('show');
   $('checkAll').classList.remove('hidden'); $('onlyWrong').classList.remove('hidden');
   $('resetAll').classList.remove('hidden'); $('reshuffle').classList.remove('hidden');
-  $('filter').classList.remove('hidden');
+  $('filter').classList.remove('hidden'); $('finishExamBtn').classList.add('hidden');
 
   const idxs = visibleTestIndexes();
   quizEl.innerHTML = '';
@@ -3256,7 +3256,7 @@ function renderCards(){
   controls.classList.remove('hidden'); $('filter').classList.remove('hidden');
   $('checkAll').classList.add('hidden'); $('onlyWrong').classList.add('hidden');
   $('resetAll').classList.add('hidden'); $('reshuffle').classList.add('hidden');
-  bottomBar.classList.add('show');
+  $('finishExamBtn').classList.add('hidden'); bottomBar.classList.add('show');
 
   const idxs = visibleCardIndexes();
   if(!idxs.length){ cardsEl.innerHTML = '<div class="card">Нет карточек по выбранному фильтру.</div>'; return; }
@@ -3334,6 +3334,7 @@ function renderExam(){
   bottomBar.classList.remove('show'); $('filter').classList.add('hidden');
   $('checkAll').classList.add('hidden'); $('onlyWrong').classList.add('hidden');
   $('resetAll').classList.add('hidden'); $('reshuffle').classList.add('hidden');
+  $('finishExamBtn').classList.remove('hidden');
 
   quizEl.innerHTML = '';
   currentExamIndexes().forEach((i,pos) => {
@@ -3367,6 +3368,7 @@ function currentExamIndexes(){ return S.examOrder.slice(); }
 
 function finishExam(){
   stopTimer(); S.examActive = false;
+  $('finishExamBtn').classList.add('hidden');
   const idxs = currentExamIndexes();
   let correct = 0, un = 0;
   idxs.forEach(i => {
@@ -3449,7 +3451,7 @@ function renderExamIdle(){
   controls.classList.remove('hidden'); bottomBar.classList.remove('show');
   $('filter').classList.add('hidden'); $('checkAll').classList.add('hidden');
   $('onlyWrong').classList.add('hidden'); $('resetAll').classList.remove('hidden');
-  $('reshuffle').classList.add('hidden');
+  $('reshuffle').classList.add('hidden'); $('finishExamBtn').classList.add('hidden');
   timerEl.textContent = fmtTime(S.examDuration); timerStat.classList.remove('danger');
   quizEl.innerHTML = `
     <div class="card" style="text-align:center;padding:36px 18px">
@@ -3503,7 +3505,6 @@ function showResult(){
   resultEl.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
-/* Прогресс по блокам */
 function renderBlockStats(){
   const el = $('blockStats');
   if(!el) return;
@@ -3572,6 +3573,20 @@ document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', 
 document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
 
 $('checkAll').addEventListener('click', () => { checkVisible(); });
+
+$('finishExamBtn').addEventListener('click', () => {
+  if(!S.examActive){ alert('Экзамен не запущен'); return; }
+  const answered = S.examOrder.filter(i => S.answers[i] !== null).length;
+  const total = S.examOrder.length;
+  const unanswered = total - answered;
+  let msg = 'Завершить экзамен досрочно?\n\n';
+  msg += 'Отвечено: ' + answered + ' из ' + total + '\n';
+  if(unanswered > 0) msg += 'Без ответа: ' + unanswered + '\n\n';
+  msg += 'Оставшиеся вопросы будут засчитаны как неверные.';
+  if(confirm(msg)){
+    finishExam();
+  }
+});
 
 $('onlyWrong').addEventListener('click', () => { S.onlyWrong = !S.onlyWrong; renderTest(); });
 
