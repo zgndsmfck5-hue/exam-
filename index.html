@@ -111,7 +111,6 @@
   .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;position:sticky;top:0;background:var(--panel);padding-top:4px;z-index:1}
   .modal-head h3{margin:0;font-size:17px;color:var(--warn)}
   .modal-close{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  /* Прогресс по блокам */
   .block-stats{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
   .block-stats h3{margin:0 0 12px;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:6px}
   .block-stat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
@@ -171,6 +170,7 @@
     <button class="primary" id="checkAll">Проверить блок</button>
     <button class="ghost" id="onlyWrong">Ошибки</button>
     <button class="ghost" id="resetAll">Сброс</button>
+    <button class="ghost" id="reshuffle">🔀 Перемешать</button>
   </div>
 
   <div class="progress"><div id="bar"></div></div>
@@ -197,7 +197,7 @@
   </div>
 </div>
 
-<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · варианты перемешиваются · тема ☀️/🌙/⚙️ · прогресс сохраняется</footer>
+<footer>Тест / Карточки / Экзамен · 💡 теория по кнопке · 🔀 вопросы и варианты перемешиваются · тема ☀️/🌙/⚙️</footer>
 
 <script>
   /* ============================================================
@@ -220,7 +220,7 @@ const QUESTIONS = [
       <li><b>Сервер</b> — программа (Nginx, Apache, IIS), которая слушает сетевой порт, принимает соединение, разбирает запрос, передаёт его приложению и возвращает ответ.</li>
       <li><b>Приложение</b> — бизнес-логика (PHP, Python, Java, Node.js). Решает, что вернуть клиенту, обращается к БД, кешу, внешним API.</li>
       <li><b>База данных</b> — хранилище (MySQL, PostgreSQL, Oracle). К ней обращается <b>приложение</b>, а не клиент напрямую.</li>
-      <li><b>Прокси</b> — промежуточный узел: forward proxy (клиент → прокси → интернет), reverse proxy (интернет → прокси → сервер), CDN, WAF.</li>
+      <li><b>Прокси</b> — промежуточный узел: forward proxy, reverse proxy, CDN, WAF.</li>
     </ul>
     <h5>Как происходит взаимодействие</h5>
     <ol>
@@ -245,7 +245,7 @@ Content-Length: 1256
 &lt;html&gt;...&lt;/html&gt;</code></pre>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> клиент — недоверенная сторона. Любые данные от него (параметры, заголовки, cookie, тело) нужно валидировать на сервере. Нельзя полагаться на проверки в JavaScript.</p>
-    <p class="ok-line"><b>Запомнить:</b> запрос всегда начинает <b>клиент</b>. Сервер не может «позвонить» клиенту первым по HTTP (исключения — WebSocket и Server-Sent Events, но и они устанавливаются по инициативе клиента).</p>
+    <p class="ok-line"><b>Запомнить:</b> запрос всегда начинает <b>клиент</b>. Сервер не может «позвонить» клиенту первым по HTTP (исключения — WebSocket и Server-Sent Events).</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>Инициатор — клиент.</li>
@@ -385,7 +385,7 @@ Content-Length: 1256
     </ol>
     <h5>Что происходит в TLS handshake (TLS 1.2)</h5>
     <ol>
-      <li><b>ClientHello</b> — клиент отправляет поддерживаемые версии TLS, cipher suites, случайное число, SNI (имя домена).</li>
+      <li><b>ClientHello</b> — клиент отправляет поддерживаемые версии TLS, cipher suites, случайное число, SNI.</li>
       <li><b>ServerHello</b> — сервер выбирает версию и шифр, отправляет своё случайное число.</li>
       <li><b>Certificate</b> — сервер отправляет сертификат X.509 (и цепочку).</li>
       <li><b>Проверка сертификата</b> — клиент проверяет подпись CA, срок, домен (SAN), цепочку доверия.</li>
@@ -418,13 +418,13 @@ Content-Length: 1256
     <p><b>Определение.</b> Метод HTTP указывает, какое действие клиент хочет выполнить над ресурсом.</p>
     <h5>Основные методы</h5>
     <ul>
-      <li><b>GET</b> — получить ресурс. Параметры передаются в URL (query string). Идемпотентен, кешируется, виден в логах и истории.</li>
-      <li><b>POST</b> — отправить данные в теле. Используется для форм, логина, загрузки файлов, создания ресурсов. Не идемпотентен.</li>
+      <li><b>GET</b> — получить ресурс. Параметры в URL (query string). Идемпотентен, кешируется, виден в логах и истории.</li>
+      <li><b>POST</b> — отправить данные в теле. Для форм, логина, загрузки файлов, создания ресурсов. Не идемпотентен.</li>
       <li><b>PUT</b> — создать или полностью заменить ресурс. Тело содержит новое представление. Идемпотентен.</li>
       <li><b>PATCH</b> — частичное обновление ресурса.</li>
       <li><b>DELETE</b> — удалить ресурс. Идемпотентен.</li>
-      <li><b>HEAD</b> — как GET, но без тела ответа. Только заголовки. Полезен для проверки существования и метаданных.</li>
-      <li><b>OPTIONS</b> — узнать поддерживаемые методы (заголовок <code>Allow</code>). Используется в CORS preflight.</li>
+      <li><b>HEAD</b> — как GET, но без тела ответа. Только заголовки.</li>
+      <li><b>OPTIONS</b> — узнать поддерживаемые методы (заголовок <code>Allow</code>). CORS preflight.</li>
       <li><b>TRACE</b> — эхо запроса. Обычно отключён (риск XST).</li>
       <li><b>CONNECT</b> — установить туннель (для прокси).</li>
     </ul>
@@ -471,19 +471,19 @@ username=admin&password=123</code></pre>
     <h5>HTTP/2</h5>
     <ul>
       <li>Бинарный формат.</li>
-      <li><b>Мультиплексирование</b> — несколько потоков (streams) параллельно в одном TCP-соединении. Каждый поток имеет свой ID.</li>
-      <li><b>HPACK</b> — сжатие заголовков (устраняет повторяющиеся заголовки).</li>
-      <li><b>Server Push</b> — сервер может отправить ресурсы заранее (сейчас редко используется).</li>
+      <li><b>Мультиплексирование</b> — несколько потоков (streams) параллельно в одном TCP-соединении.</li>
+      <li><b>HPACK</b> — сжатие заголовков.</li>
+      <li><b>Server Push</b> — сервер может отправить ресурсы заранее.</li>
       <li>Приоритизация потоков.</li>
-      <li><b>Ограничение:</b> HOL на уровне TCP сохраняется — потеря пакета блокирует все потоки.</li>
+      <li><b>Ограничение:</b> HOL на уровне TCP сохраняется.</li>
     </ul>
     <h5>HTTP/3</h5>
     <ul>
-      <li>Работает поверх <b>QUIC</b> (UDP).</li>
-      <li>Устранён TCP HOL — потеря пакета блокирует только свой поток.</li>
+      <li>Поверх <b>QUIC</b> (UDP).</li>
+      <li>Устранён TCP HOL.</li>
       <li>Быстрый handshake (1-RTT, 0-RTT).</li>
       <li>Встроенное шифрование (TLS 1.3 внутри QUIC).</li>
-      <li>Миграция соединения при смене сети (Wi-Fi → LTE).</li>
+      <li>Миграция соединения при смене сети.</li>
     </ul>
     <h5>Сравнение</h5>
     <pre><code>HTTP/1.1:  [TCP] — 1 запрос за раз (очередь)
@@ -510,17 +510,17 @@ HTTP/3:    [QUIC/UDP] — streams параллельно (нет TCP HOL)</code>
   e: "<b>HttpOnly</b> — cookie недоступна для <code>document.cookie</code>.",
   theory: `
     <h4>💡 Атрибуты безопасности cookie</h4>
-    <p><b>Определение.</b> Cookie — небольшой фрагмент данных, который сервер отправляет браузеру, а браузер автоматически прикрепляет к последующим запросам на тот же домен. Используется для сессий, настроек, трекинга.</p>
+    <p><b>Определение.</b> Cookie — небольшой фрагмент данных, который сервер отправляет браузеру, а браузер автоматически прикрепляет к последующим запросам на тот же домен.</p>
     <h5>Атрибуты</h5>
     <ul>
-      <li><b>Secure</b> — cookie передаётся только по HTTPS. Защищает от перехвата по HTTP.</li>
-      <li><b>HttpOnly</b> — cookie недоступна для <code>document.cookie</code> в JavaScript. Защищает от кражи сессии через XSS.</li>
-      <li><b>SameSite</b> — ограничивает отправку cookie при cross-site запросах. Значения: <code>Strict</code>, <code>Lax</code>, <code>None</code>. Защита от CSRF.</li>
-      <li><b>Domain</b> — домен, которому отправляется cookie. Широкий домен (например, <code>.example.com</code>) — риск для поддоменов.</li>
-      <li><b>Path</b> — путь, для которого действует cookie. Не является средством безопасности.</li>
-      <li><b>Expires / Max-Age</b> — срок жизни. Без них cookie сессионная (до закрытия браузера).</li>
+      <li><b>Secure</b> — cookie передаётся только по HTTPS.</li>
+      <li><b>HttpOnly</b> — cookie недоступна для <code>document.cookie</code> в JavaScript. Защита от XSS-кражи.</li>
+      <li><b>SameSite</b> — ограничивает отправку при cross-site запросах. Значения: Strict, Lax, None. Защита от CSRF.</li>
+      <li><b>Domain</b> — домен, которому отправляется cookie. Широкий домен — риск для поддоменов.</li>
+      <li><b>Path</b> — путь действия cookie. Не безопасность.</li>
+      <li><b>Expires / Max-Age</b> — срок жизни.</li>
     </ul>
-    <h5>Пример установки</h5>
+    <h5>Пример</h5>
     <pre><code>Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600</code></pre>
     <h5>Как работает XSS-кража</h5>
     <pre><code>// Если cookie БЕЗ HttpOnly:
@@ -528,7 +528,7 @@ HTTP/3:    [QUIC/UDP] — streams параллельно (нет TCP HOL)</code>
 
 // С HttpOnly — document.cookie вернёт пустую строку для этой cookie</code></pre>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> без HttpOnly XSS-скрипт может украсть session ID и угнать сессию. Без Secure cookie уйдёт по HTTP и будет перехвачена. Без SameSite возможен CSRF.</p>
+    <p class="warn-line"><b>Риск:</b> без HttpOnly XSS-скрипт может украсть session ID. Без Secure cookie уйдёт по HTTP и будет перехвачена. Без SameSite возможен CSRF.</p>
     <p class="ok-line"><b>Запомнить:</b> HttpOnly — от XSS-кражи, Secure — только HTTPS, SameSite — от CSRF. Идеально — все три одновременно.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -553,15 +553,15 @@ HTTP/3:    [QUIC/UDP] — streams параллельно (нет TCP HOL)</code>
     <ol>
       <li>Жертва авторизована на <code>bank.com</code>, cookie сессии активна.</li>
       <li>Жертва открывает сайт злоумышленника <code>evil.com</code>.</li>
-      <li>На <code>evil.com</code> есть скрытая форма: <code>&lt;form action="https://bank.com/transfer" method="POST"&gt;...&lt;/form&gt;</code> с авто-отправкой.</li>
+      <li>На <code>evil.com</code> есть скрытая форма с авто-отправкой на <code>bank.com</code>.</li>
       <li>Браузер отправляет запрос на <code>bank.com</code> и автоматически прикрепляет cookie.</li>
       <li>Банк выполняет перевод, считая запрос легитимным.</li>
     </ol>
     <h5>Значения SameSite</h5>
     <ul>
-      <li><b>Strict</b> — cookie не отправляется при cross-site переходах вообще. Максимальная защита, но может ломать переходы по ссылкам извне (пользователь окажется разлогинен).</li>
-      <li><b>Lax</b> — cookie отправляется при top-level GET-переходах (клик по ссылке), но не при POST/iframe/картинках. Компромисс, рекомендуется по умолчанию.</li>
-      <li><b>None</b> — cookie отправляется всегда. Требует <code>Secure</code>. Используется для cross-site интеграций (SSO, встраиваемые виджеты).</li>
+      <li><b>Strict</b> — cookie не отправляется при cross-site переходах вообще.</li>
+      <li><b>Lax</b> — отправляется при top-level GET-переходах (клик по ссылке), но не при POST/iframe/картинках. Рекомендуется по умолчанию.</li>
+      <li><b>None</b> — отправляется всегда. Требует <code>Secure</code>.</li>
     </ul>
     <h5>Пример</h5>
     <pre><code>Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Lax</code></pre>
@@ -570,7 +570,7 @@ HTTP/3:    [QUIC/UDP] — streams параллельно (нет TCP HOL)</code>
       <li><b>CSRF-токены</b> — уникальный токен в форме, проверяется на сервере.</li>
       <li><b>Проверка Origin/Referer</b> — сервер отклоняет запросы с чужих источников.</li>
       <li><b>Double Submit Cookie</b> — токен и в cookie, и в теле/заголовке.</li>
-      <li><b>Custom headers</b> — требование заголовка <code>X-Requested-With</code> (не работает для простых форм).</li>
+      <li><b>Custom headers</b> — требование заголовка <code>X-Requested-With</code>.</li>
     </ul>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> без SameSite и CSRF-токенов приложение уязвимо к CSRF. SameSite=None без Secure — cookie уйдёт по HTTP.</p>
@@ -598,14 +598,14 @@ HTTP/3:    [QUIC/UDP] — streams параллельно (нет TCP HOL)</code>
     <ul>
       <li>MD5, SHA1, SHA256 — быстрые. GPU перебирает миллиарды вариантов в секунду.</li>
       <li>Без соли одинаковые пароли дают одинаковый хеш → радужные таблицы.</li>
-      <li>Соль — уникальная случайная строка на каждого пользователя. Делает радужные таблицы бесполезными.</li>
+      <li>Соль — уникальная случайная строка на каждого пользователя.</li>
     </ul>
     <h5>Правильные алгоритмы</h5>
     <ul>
       <li><b>bcrypt</b> — основан на Blowfish, параметр cost (10–12). Соль встроена в хеш.</li>
       <li><b>scrypt</b> — учитывает память, устойчив к GPU/ASIC.</li>
-      <li><b>Argon2id</b> — победитель Password Hashing Competition, рекомендуется сейчас. Параметры: memory, iterations, parallelism.</li>
-      <li><b>PBKDF2</b> — стандарт NIST, используется, но менее устойчив к GPU, чем Argon2.</li>
+      <li><b>Argon2id</b> — победитель Password Hashing Competition, рекомендуется сейчас.</li>
+      <li><b>PBKDF2</b> — стандарт NIST, менее устойчив к GPU, чем Argon2.</li>
     </ul>
     <h5>Пример (bcrypt, Python)</h5>
     <pre><code>import bcrypt
@@ -618,9 +618,9 @@ ph = PasswordHasher()
 hash = ph.hash("password")
 ph.verify(hash, "password")</code></pre>
     <h5>Pepper</h5>
-    <p><b>Pepper</b> — секрет на уровне приложения, добавляется к паролю перед хешированием. Хранится отдельно от БД (в конфиге, Vault). Дополнительный слой при утечке БД.</p>
+    <p><b>Pepper</b> — секрет на уровне приложения, добавляется к паролю перед хешированием. Хранится отдельно от БД. Дополнительный слой при утечке БД.</p>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> MD5/SHA1 без соли ломаются за секунды. Обратимое шифрование пароля — при утечке ключа все пароли раскрыты. Открытый вид — катастрофа.</p>
+    <p class="warn-line"><b>Риск:</b> MD5/SHA1 без соли ломаются за секунды. Обратимое шифрование пароля — при утечке ключа все пароли раскрыты.</p>
     <p class="ok-line"><b>Запомнить:</b> bcrypt / scrypt / Argon2id + соль + высокая стоимость. Никогда MD5/SHA1, никогда открытый текст.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -649,7 +649,7 @@ ph.verify(hash, "password")</code></pre>
     </ul>
     <h5>MAC — Mandatory Access Control</h5>
     <ul>
-      <li>Доступ по <b>меткам безопасности</b> (уровни секретности).</li>
+      <li>Доступ по <b>меткам безопасности</b>.</li>
       <li>Пользователь не может изменить метку.</li>
       <li>Пример: SELinux, AppArmor, военные системы.</li>
       <li>Строго, но сложно администрировать.</li>
@@ -659,11 +659,11 @@ ph.verify(hash, "password")</code></pre>
       <li>Права выдаются <b>ролям</b>, пользователи получают роли.</li>
       <li>Пример: <code>admin</code>, <code>manager</code>, <code>user</code>.</li>
       <li>Удобно масштабировать, легко аудировать.</li>
-      <li>Может быть иерархия ролей (старшая роль наследует младшую).</li>
+      <li>Может быть иерархия ролей.</li>
     </ul>
     <h5>ABAC — Attribute-Based Access Control</h5>
     <ul>
-      <li>Доступ по <b>атрибутам</b>: пользователь (отдел, должность), ресурс (тип, владелец), действие, контекст (время, IP, устройство).</li>
+      <li>Доступ по <b>атрибутам</b>: пользователь, ресурс, действие, контекст (время, IP).</li>
       <li>Максимально гибко, но сложно реализовать и аудировать.</li>
     </ul>
     <h5>Сравнение</h5>
@@ -672,9 +672,9 @@ MAC:  метки безопасности
 RBAC: роли → права
 ABAC: атрибуты → политика</code></pre>
     <h5>Принцип минимальных привилегий</h5>
-    <p>Пользователь должен иметь <b>только те права, которые необходимы</b> для выполнения задачи. Типовые ошибки: IDOR, отсутствие проверки прав на сервере, доверие данным клиента, «скрытые» админ-функции без авторизации.</p>
+    <p>Пользователь должен иметь <b>только те права, которые необходимы</b> для выполнения задачи. Типовые ошибки: IDOR, отсутствие проверки прав на сервере, доверие данным клиента.</p>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> в RBAC — «раздувание» ролей (все становятся admin). В ABAC — сложность политик, ошибки в правилах. В DAC — владелец может выдать лишние права.</p>
+    <p class="warn-line"><b>Риск:</b> в RBAC — «раздувание» ролей. В ABAC — сложность политик. В DAC — владелец может выдать лишние права.</p>
     <p class="ok-line"><b>Запомнить:</b> RBAC — роли, ABAC — атрибуты, DAC — владелец, MAC — метки. Минимальные привилегии — обязательны.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -773,7 +773,7 @@ ABAC: атрибуты → политика</code></pre>
   e: "<b>X-Frame-Options: DENY/SAMEORIGIN</b> запрещает встраивание в iframe.",
   theory: `
     <h4>💡 Clickjacking и X-Frame-Options</h4>
-    <p><b>Определение.</b> <b>Clickjacking</b> — атака, при которой злоумышленник встраивает целевой сайт в невидимый/полупрозрачный iframe и заставляет пользователя кликать по нужным кнопкам (например, «Подтвердить перевод»).</p>
+    <p><b>Определение.</b> <b>Clickjacking</b> — атака, при которой злоумышленник встраивает целевой сайт в невидимый/полупрозрачный iframe и заставляет пользователя кликать по нужным кнопкам.</p>
     <h5>Как работает</h5>
     <ol>
       <li>Злоумышленник создаёт страницу с <code>&lt;iframe src="https://bank.com"&gt;</code>.</li>
@@ -784,7 +784,6 @@ ABAC: атрибуты → политика</code></pre>
     <ul>
       <li><code>X-Frame-Options: DENY</code> — запрет встраивания вообще.</li>
       <li><code>X-Frame-Options: SAMEORIGIN</code> — только свой домен.</li>
-      <li><code>X-Frame-Options: ALLOW-FROM https://trusted.com</code> — устарел, не поддерживается современными браузерами.</li>
       <li><b>CSP frame-ancestors</b> — современная альтернатива: <code>frame-ancestors 'none'</code> или <code>'self'</code>.</li>
     </ul>
     <h5>Пример</h5>
@@ -809,7 +808,7 @@ Content-Security-Policy: frame-ancestors 'none'</code></pre>
   e: "<b>HTTP Splitting</b> — внедрение CRLF (%0d%0a) в заголовки для «разрезания» ответа.",
   theory: `
     <h4>💡 HTTP Splitting / Response Splitting</h4>
-    <p><b>Определение.</b> Атака через внедрение символов <b>CRLF</b> (<code>\\r\\n</code>, URL-encoded <code>%0d%0a</code>) в заголовки или параметры, которые попадают в ответ сервера (например, <code>Location</code>, <code>Set-Cookie</code>).</p>
+    <p><b>Определение.</b> Атака через внедрение символов <b>CRLF</b> (<code>\\r\\n</code>, URL-encoded <code>%0d%0a</code>) в заголовки или параметры, которые попадают в ответ сервера.</p>
     <h5>Как работает</h5>
     <ol>
       <li>Приложение подставляет пользовательский ввод в заголовок без фильтрации: <code>Location: /page?lang=</code> + ввод.</li>
@@ -821,7 +820,7 @@ Content-Security-Policy: frame-ancestors 'none'</code></pre>
     <ul>
       <li>XSS (внедрение тела ответа).</li>
       <li>Подмена cookie (session fixation).</li>
-      <li>Кеш-отравление (cache poisoning) — прокси кеширует поддельный ответ для других пользователей.</li>
+      <li>Кеш-отравление (cache poisoning).</li>
       <li>Редирект на фишинг.</li>
     </ul>
     <h5>Пример уязвимого кода</h5>
@@ -834,9 +833,9 @@ header("Location: /page?lang=" . $lang);</code></pre>
     <h5>Защита</h5>
     <ul>
       <li>Запрет CR/LF во вводе, который попадает в заголовки.</li>
-      <li>Валидация по whitelist (только разрешённые символы).</li>
-      <li>Кодирование (URL-encode) перед подстановкой.</li>
-      <li>Современные фреймворки (Django, Spring, Express) часто защищают автоматически.</li>
+      <li>Валидация по whitelist.</li>
+      <li>Кодирование (URL-encode).</li>
+      <li>Современные фреймворки часто защищают автоматически.</li>
       <li>WAF как дополнительный слой.</li>
     </ul>
     <h5>Безопасность</h5>
@@ -861,27 +860,27 @@ header("Location: /page?lang=" . $lang);</code></pre>
     <p><b>Определение.</b> Кеширование снижает нагрузку и задержку, но для конфиденциальных данных его нужно строго контролировать.</p>
     <h5>Директивы Cache-Control</h5>
     <ul>
-      <li><b>no-store</b> — не сохранять нигде (браузер, прокси, CDN). Для банковских страниц, админок, токенов.</li>
-      <li><b>no-cache</b> — можно хранить, но перед каждым использованием проверять актуальность (ETag/Last-Modified).</li>
+      <li><b>no-store</b> — не сохранять нигде (браузер, прокси, CDN).</li>
+      <li><b>no-cache</b> — можно хранить, но проверять актуальность (ETag/Last-Modified).</li>
       <li><b>max-age=3600</b> — кешировать 3600 секунд.</li>
       <li><b>private</b> — только браузер, не прокси/CDN.</li>
       <li><b>public</b> — можно кешировать всем.</li>
-      <li><b>must-revalidate</b> — после истечения срока обязательно проверить на сервере.</li>
+      <li><b>must-revalidate</b> — после истечения срока обязательно проверить.</li>
       <li><b>immutable</b> — ресурс не изменится (для версионированных файлов).</li>
     </ul>
     <h5>Другие заголовки</h5>
     <ul>
-      <li><b>Expires</b> — абсолютное время устаревания (устаревший, но всё ещё используется).</li>
+      <li><b>Expires</b> — абсолютное время устаревания.</li>
       <li><b>ETag</b> — валидатор версии (хеш содержимого).</li>
       <li><b>Last-Modified</b> — дата последнего изменения.</li>
-      <li><b>Vary</b> — учёт заголовков запроса при кешировании (Cookie, Accept-Encoding).</li>
+      <li><b>Vary</b> — учёт заголовков запроса при кешировании.</li>
     </ul>
     <h5>Пример</h5>
     <pre><code>Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
 Expires: 0</code></pre>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> кеширование конфиденциальных данных без <code>no-store/private</code> → выдача чужому пользователю из кеша прокси. Особенно опасно для страниц с персональными данными.</p>
+    <p class="warn-line"><b>Риск:</b> кеширование конфиденциальных данных без <code>no-store/private</code> → выдача чужому пользователю из кеша прокси.</p>
     <p class="ok-line"><b>Запомнить:</b> no-store — полный запрет, private — только браузер, no-cache — проверять актуальность.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -900,18 +899,18 @@ Expires: 0</code></pre>
   e: "<b>Vary: Cookie</b> — разные версии ответа для разных cookie.",
   theory: `
     <h4>💡 Vary</h4>
-    <p><b>Определение.</b> <b>Vary</b> указывает, по каким заголовкам запроса различаются версии ответа в кеше. Если заголовок из Vary отличается — кеш считает ответ другим.</p>
+    <p><b>Определение.</b> <b>Vary</b> указывает, по каким заголовкам запроса различаются версии ответа в кеше.</p>
     <h5>Примеры</h5>
     <ul>
       <li><code>Vary: Accept-Encoding</code> — разные версии для gzip/br.</li>
-      <li><code>Vary: Cookie</code> — разные версии для разных cookie (иначе пользователь получит чужую страницу).</li>
+      <li><code>Vary: Cookie</code> — разные версии для разных cookie.</li>
       <li><code>Vary: User-Agent</code> — для мобильных/десктопных версий.</li>
       <li><code>Vary: Accept-Language</code> — для разных языков.</li>
     </ul>
     <h5>Пример</h5>
     <pre><code>Vary: Cookie, Accept-Encoding</code></pre>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> без <code>Vary: Cookie</code> на персонализированных страницах — утечка данных между пользователями через общий кеш (cache poisoning / cache deception).</p>
+    <p class="warn-line"><b>Риск:</b> без <code>Vary: Cookie</code> на персонализированных страницах — утечка данных между пользователями через общий кеш.</p>
     <p class="ok-line"><b>Запомнить:</b> Vary сообщает кешу, какие заголовки влияют на содержимое. Для персонализированных страниц — обязательно <code>Vary: Cookie</code> или <code>Cache-Control: private/no-store</code>.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -933,30 +932,30 @@ Expires: 0</code></pre>
     <h5>Модули</h5>
     <ul>
       <li><b>Proxy</b> — перехват и модификация запросов/ответов.</li>
-      <li><b>Repeater</b> — ручное повторение запросов с изменениями.</li>
-      <li><b>Intruder</b> — автоматизация атак (перебор паролей, фаззинг параметров).</li>
+      <li><b>Repeater</b> — ручное повторение запросов.</li>
+      <li><b>Intruder</b> — автоматизация атак (перебор, фаззинг).</li>
       <li><b>Scanner</b> (Pro) — автоматический поиск уязвимостей.</li>
       <li><b>Spider</b> — обход сайта.</li>
-      <li><b>Decoder</b> — кодирование/декодирование (URL, Base64, hex).</li>
+      <li><b>Decoder</b> — кодирование/декодирование.</li>
       <li><b>Comparer</b> — сравнение ответов.</li>
       <li><b>Extender</b> — плагины (BApp Store).</li>
     </ul>
     <h5>Как работает</h5>
     <ol>
       <li>Браузер настраивается на прокси Burp (обычно 127.0.0.1:8080).</li>
-      <li>Burp перехватывает запрос, показывает его в Proxy → Intercept.</li>
+      <li>Burp перехватывает запрос.</li>
       <li>Исследователь может изменить запрос и отправить дальше.</li>
-      <li>Для HTTPS — Burp подставляет свой CA-сертификат (нужно установить в браузере).</li>
+      <li>Для HTTPS — Burp подставляет свой CA-сертификат.</li>
     </ol>
     <h5>Сравнение</h5>
     <ul>
       <li><b>Burp Suite</b> — коммерческий (Community бесплатный), мощный.</li>
-      <li><b>OWASP ZAP</b> — бесплатный, открытый код, аналог.</li>
+      <li><b>OWASP ZAP</b> — бесплатный, открытый код.</li>
       <li><b>Nmap</b> — сканер портов, не прокси.</li>
       <li><b>Nessus/OpenVAS</b> — сетевые сканеры уязвимостей.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> использовать только на своих/разрешённых системах. Перехват чужого трафика — незаконно.</p>
+    <p class="warn-line"><b>Риск:</b> использовать только на своих/разрешённых системах.</p>
     <p class="ok-line"><b>Запомнить:</b> Burp — прокси-перехватчик. Repeater — ручное повторение, Intruder — автоматизация, Scanner — авто-поиск.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -974,26 +973,26 @@ Expires: 0</code></pre>
   e: "<b>OWASP ZAP</b> (Zed Attack Proxy) — бесплатный прокси-сканер.",
   theory: `
     <h4>💡 OWASP ZAP</h4>
-    <p><b>Определение.</b> OWASP ZAP (Zed Attack Proxy) — бесплатный инструмент с открытым кодом для тестирования безопасности веб-приложений, разрабатываемый OWASP.</p>
+    <p><b>Определение.</b> OWASP ZAP — бесплатный инструмент с открытым кодом для тестирования безопасности веб-приложений.</p>
     <h5>Возможности</h5>
     <ul>
       <li><b>Spider</b> — обход сайта.</li>
-      <li><b>Passive scan</b> — анализ трафика без активных запросов (по заголовкам, cookie, формам).</li>
-      <li><b>Active scan</b> — активные атаки (XSS, SQLi, path traversal и др.).</li>
-      <li><b>Fuzzing</b> — подстановка полезных нагрузок в параметры.</li>
+      <li><b>Passive scan</b> — анализ трафика без активных запросов.</li>
+      <li><b>Active scan</b> — активные атаки (XSS, SQLi, path traversal).</li>
+      <li><b>Fuzzing</b> — подстановка полезных нагрузок.</li>
       <li><b>API</b> — автоматизация в CI/CD.</li>
-      <li><b>HUD</b> — интерфейс прямо в браузере.</li>
+      <li><b>HUD</b> — интерфейс в браузере.</li>
       <li><b>Add-ons</b> — расширения.</li>
     </ul>
     <h5>Сравнение с Burp</h5>
     <ul>
       <li><b>ZAP</b> — полностью бесплатный, открытый код, хорош для автоматизации.</li>
-      <li><b>Burp Community</b> — бесплатный, но ограничен (нет Scanner).</li>
+      <li><b>Burp Community</b> — бесплатный, но ограничен.</li>
       <li><b>Burp Pro</b> — платный, мощный Scanner.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> активное сканирование может нарушить работу приложения (изменение данных, DoS). Только на тестовых стендах или с разрешения.</p>
-    <p class="ok-line"><b>Запомнить:</b> ZAP — бесплатный аналог Burp, хорош для CI/CD. Passive scan безопасен, active scan — активные атаки.</p>
+    <p class="warn-line"><b>Риск:</b> активное сканирование может нарушить работу приложения. Только на тестовых стендах или с разрешения.</p>
+    <p class="ok-line"><b>Запомнить:</b> ZAP — бесплатный аналог Burp. Passive scan безопасен, active scan — активные атаки.</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>ZAP — OWASP, бесплатный.</li>
@@ -1018,13 +1017,13 @@ Expires: 0</code></pre>
     <h5>Основные каталоги</h5>
     <ul>
       <li><b>/</b> — корень.</li>
-      <li><b>/etc</b> — конфигурационные файлы системы и сервисов (nginx.conf, sshd_config, passwd).</li>
-      <li><b>/var</b> — переменные данные: логи (/var/log), кеш, БД, spool.</li>
+      <li><b>/etc</b> — конфигурационные файлы системы и сервисов.</li>
+      <li><b>/var</b> — переменные данные: логи, кеш, БД.</li>
       <li><b>/home</b> — домашние каталоги пользователей.</li>
       <li><b>/root</b> — домашний каталог root.</li>
-      <li><b>/usr</b> — программы и библиотеки (/usr/bin, /usr/lib, /usr/share).</li>
-      <li><b>/bin, /sbin</b> — базовые утилиты (в современных дистрибутивах — симлинки на /usr/bin).</li>
-      <li><b>/tmp</b> — временные файлы (очищается при перезагрузке).</li>
+      <li><b>/usr</b> — программы и библиотеки.</li>
+      <li><b>/bin, /sbin</b> — базовые утилиты.</li>
+      <li><b>/tmp</b> — временные файлы.</li>
       <li><b>/proc, /sys</b> — виртуальные ФС ядра.</li>
       <li><b>/dev</b> — устройства.</li>
       <li><b>/opt</b> — сторонние пакеты.</li>
@@ -1038,7 +1037,7 @@ Expires: 0</code></pre>
       <li><code>setfacl/getfacl</code> — расширенные ACL.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> world-writable файлы в /etc, SUID-биты на скриптах, неправильные права на /etc/shadow (должен быть 640 root:shadow).</p>
+    <p class="warn-line"><b>Риск:</b> world-writable файлы в /etc, SUID-биты на скриптах, неправильные права на /etc/shadow.</p>
     <p class="ok-line"><b>Запомнить:</b> /etc — конфиги, /var — логи и данные, /home — пользователи, /tmp — временное.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1057,7 +1056,7 @@ Expires: 0</code></pre>
   e: "<b>Kali Linux</b> (и Parrot Security OS) — специализированные дистрибутивы для пентеста.",
   theory: `
     <h4>💡 Специализированные дистрибутивы для аудита</h4>
-    <p><b>Определение.</b> Существуют дистрибутивы Linux, предварительно настроенные с набором инструментов для пентеста, форензики и аудита безопасности.</p>
+    <p><b>Определение.</b> Дистрибутивы Linux, предварительно настроенные с набором инструментов для пентеста, форензики и аудита.</p>
     <h5>Kali Linux</h5>
     <ul>
       <li>На основе Debian.</li>
@@ -1078,7 +1077,7 @@ Expires: 0</code></pre>
       <li><b>CAINE</b> — форензика.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> использование инструментов на чужих системах без разрешения — уголовная ответственность. Только свои системы или письменное разрешение.</p>
+    <p class="warn-line"><b>Риск:</b> использование инструментов на чужих системах без разрешения — уголовная ответственность.</p>
     <p class="ok-line"><b>Запомнить:</b> Kali — самый известный дистрибутив для пентеста. Parrot — аналог с уклоном в анонимность.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1104,7 +1103,7 @@ Expires: 0</code></pre>
       <li><code>-u</code> — UDP.</li>
       <li><code>-l</code> — listening (прослушиваемые).</li>
       <li><code>-p</code> — процессы (требует root для чужих процессов).</li>
-      <li><code>-n</code> — числовые адреса (без DNS-резолвинга).</li>
+      <li><code>-n</code> — числовые адреса.</li>
       <li><code>-a</code> — все сокеты.</li>
     </ul>
     <h5>Пример</h5>
@@ -1115,13 +1114,13 @@ tcp   LISTEN 0.0.0.0:80          nginx
 tcp   LISTEN 127.0.0.1:3306      mysqld</code></pre>
     <h5>Альтернативы</h5>
     <ul>
-      <li><code>netstat -tulpn</code> — устаревшая, но всё ещё используется.</li>
+      <li><code>netstat -tulpn</code> — устаревшая.</li>
       <li><code>lsof -i</code> — открытые файлы/сокеты.</li>
       <li><code>nmap localhost</code> — сканирование портов.</li>
     </ul>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> лишние открытые порты = лишняя поверхность атаки. Регулярный аудит обязателен.</p>
-    <p class="ok-line"><b>Запомнить:</b> ss -tulpn — основной инструмент аудита портов. Службы на 0.0.0.0 доступны извне, на 127.0.0.1 — только локально.</p>
+    <p class="ok-line"><b>Запомнить:</b> ss -tulpn — основной инструмент аудита портов. 0.0.0.0 — извне, 127.0.0.1 — локально.</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>ss -tulpn — TCP/UDP/слушающие/процессы.</li>
@@ -1138,29 +1137,29 @@ tcp   LISTEN 127.0.0.1:3306      mysqld</code></pre>
   e: "<b>chmod</b> меняет права (rwx).",
   theory: `
     <h4>💡 Права в Linux</h4>
-    <p><b>Определение.</b> Права файла в Linux определяются для трёх категорий: владелец (user), группа (group), остальные (others). Для каждой — чтение (r), запись (w), выполнение (x).</p>
+    <p><b>Определение.</b> Права файла определяются для трёх категорий: владелец (user), группа (group), остальные (others). Для каждой — чтение (r), запись (w), выполнение (x).</p>
     <h5>Команды</h5>
     <ul>
-      <li><b>chmod</b> — права. Символьная запись: <code>chmod u+x file</code>, <code>chmod go-w file</code>. Цифровая: <code>chmod 750 file</code>.</li>
+      <li><b>chmod</b> — права. Символьная запись: <code>chmod u+x file</code>. Цифровая: <code>chmod 750 file</code>.</li>
       <li><b>chown</b> — владелец и группа: <code>chown user:group file</code>.</li>
-      <li><b>usermod</b> — параметры пользователя (группы, shell, home).</li>
-      <li><b>setfacl/getfacl</b> — расширенные ACL для точечных разрешений.</li>
-      <li><b>umask</b> — маска прав по умолчанию для новых файлов.</li>
+      <li><b>usermod</b> — параметры пользователя.</li>
+      <li><b>setfacl/getfacl</b> — расширенные ACL.</li>
+      <li><b>umask</b> — маска прав по умолчанию.</li>
     </ul>
     <h5>Цифровая запись</h5>
     <pre><code>r = 4, w = 2, x = 1
-755 = rwxr-xr-x (владелец всё, группа/остальные чтение+выполнение)
-644 = rw-r--r-- (владелец чтение+запись, остальные чтение)
-600 = rw------- (только владелец)
-777 = rwxrwxrwx (все всё — опасно)</code></pre>
+755 = rwxr-xr-x
+644 = rw-r--r--
+600 = rw-------
+777 = rwxrwxrwx (опасно)</code></pre>
     <h5>Специальные биты</h5>
     <ul>
       <li><b>SUID</b> (4000) — выполняется с правами владельца.</li>
       <li><b>SGID</b> (2000) — с правами группы; для каталогов — наследование группы.</li>
-      <li><b>Sticky bit</b> (1000) — в каталоге удалять файлы может только владелец (пример: /tmp).</li>
+      <li><b>Sticky bit</b> (1000) — удалять файлы может только владелец (/tmp).</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> 777 — все могут читать/писать/выполнять. SUID на скриптах — повышение привилегий. World-writable в системных каталогах — критично.</p>
+    <p class="warn-line"><b>Риск:</b> 777 — все могут читать/писать/выполнять. SUID на скриптах — повышение привилегий.</p>
     <p class="ok-line"><b>Запомнить:</b> chmod — права, chown — владелец. 755 для каталогов, 644 для файлов, 600 для секретов.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1178,9 +1177,9 @@ tcp   LISTEN 127.0.0.1:3306      mysqld</code></pre>
   e: "<b>SUID-файлы</b> — выполняемые с правами владельца (обычно root).",
   theory: `
     <h4>💡 SUID и аудит безопасности</h4>
-    <p><b>Определение.</b> SUID (Set User ID) — специальный бит, при установке которого файл выполняется с правами <b>владельца файла</b>, а не запустившего пользователя.</p>
+    <p><b>Определение.</b> SUID (Set User ID) — специальный бит, при установке которого файл выполняется с правами <b>владельца файла</b>.</p>
     <h5>Зачем нужен</h5>
-    <p>Например, <code>passwd</code> должен менять <code>/etc/shadow</code>, доступный только root. SUID позволяет обычному пользователю запустить passwd с правами root (но passwd проверяет, что меняется только свой пароль).</p>
+    <p>Например, <code>passwd</code> должен менять <code>/etc/shadow</code>, доступный только root. SUID позволяет обычному пользователю запустить passwd с правами root.</p>
     <h5>Поиск</h5>
     <pre><code>find / -perm -4000 2>/dev/null   # SUID
 find / -perm -2000 2>/dev/null   # SGID
@@ -1192,8 +1191,6 @@ find / -nouser -o -nogroup 2>/dev/null  # без владельца/группы
       <li>SUID на скрипте (bash/sh) — почти всегда ошибка.</li>
       <li>Лишние SUID-файлы — потенциальный вектор атаки.</li>
     </ul>
-    <h5>Пример аудита</h5>
-    <pre><code>find / -perm -4000 -type f -exec ls -l {} \\; 2>/dev/null</code></pre>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> SUID-бинарь с ошибкой = root. Регулярный аудит SUID — обязательная практика hardening.</p>
     <p class="ok-line"><b>Запомнить:</b> -perm -4000 — SUID, -perm -2000 — SGID. Аудит SUID — часть базовой безопасности Linux.</p>
@@ -1218,7 +1215,7 @@ find / -nouser -o -nogroup 2>/dev/null  # без владельца/группы
     <ul>
       <li>Бинарный журнал systemd.</li>
       <li>Читается через <code>journalctl</code>.</li>
-      <li>Примеры: <code>journalctl -u nginx</code>, <code>journalctl -f</code>, <code>journalctl --since "1 hour ago"</code>.</li>
+      <li>Примеры: <code>journalctl -u nginx</code>, <code>journalctl -f</code>.</li>
       <li>Хранится в <code>/var/log/journal/</code> или <code>/run/log/journal/</code>.</li>
     </ul>
     <h5>syslog</h5>
@@ -1240,7 +1237,7 @@ find / -nouser -o -nogroup 2>/dev/null  # без владельца/группы
       <li>Подозрительные команды: history, auditd.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> логи могут быть удалены злоумышленником. Нужна централизованная отправка (rsyslog, ELK, Splunk) и защита от изменения.</p>
+    <p class="warn-line"><b>Риск:</b> логи могут быть удалены злоумышленником. Нужна централизованная отправка (rsyslog, ELK, Splunk).</p>
     <p class="ok-line"><b>Запомнить:</b> journald — systemd, syslog — текстовые, auditd — аудит syscall. Все три важны для обнаружения атак.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1262,18 +1259,18 @@ find / -nouser -o -nogroup 2>/dev/null  # без владельца/группы
     <h5>Инструменты</h5>
     <ul>
       <li><b>iptables</b> — низкоуровневый, таблицы filter/nat/mangle. Устаревает.</li>
-      <li><b>nftables</b> — современная замена iptables, в ядре с 3.13.</li>
+      <li><b>nftables</b> — современная замена iptables.</li>
       <li><b>ufw</b> — Uncomplicated Firewall, упрощённая обёртка для Ubuntu/Debian.</li>
       <li><b>firewalld</b> — RHEL/CentOS, зоны и сервисы.</li>
     </ul>
     <h5>ufw — примеры</h5>
-    <pre><code>ufw status verbose          # статус и правила
-ufw default deny incoming   # запрет входящих по умолчанию
-ufw default allow outgoing  # разрешить исходящие
-ufw allow 22/tcp            # SSH
-ufw allow 80,443/tcp        # HTTP/HTTPS
-ufw enable                  # включить
-ufw delete allow 22/tcp     # удалить правило</code></pre>
+    <pre><code>ufw status verbose
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow 22/tcp
+ufw allow 80,443/tcp
+ufw enable
+ufw delete allow 22/tcp</code></pre>
     <h5>Базовая политика</h5>
     <ul>
       <li>Deny all incoming.</li>
@@ -1282,8 +1279,8 @@ ufw delete allow 22/tcp     # удалить правило</code></pre>
       <li>Логирование отклонённых пакетов.</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> открытый порт БД (3306, 5432) в интернет — прямая утечка. Правило <code>allow from any</code> на админ-порт — брутфорс.</p>
-    <p class="ok-line"><b>Запомнить:</b> ufw — для Ubuntu, firewalld — для RHEL, iptables/nftables — низкоуровневые. Базовая политика — deny incoming.</p>
+    <p class="warn-line"><b>Риск:</b> открытый порт БД (3306, 5432) в интернет — прямая утечка.</p>
+    <p class="ok-line"><b>Запомнить:</b> ufw — для Ubuntu, firewalld — для RHEL. Базовая политика — deny incoming.</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>ufw — Ubuntu.</li>
@@ -1323,7 +1320,7 @@ ufw delete allow 22/tcp     # удалить правило</code></pre>
     </ul>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> Telnet-трафик может быть перехвачен в любой точке сети. Пароли видны в открытом виде.</p>
-    <p class="ok-line"><b>Запомнить:</b> Telnet — открытый текст, SSH — шифрование. Для отладки — <code>nc</code>, <code>openssl s_client</code>, но не Telnet.</p>
+    <p class="ok-line"><b>Запомнить:</b> Telnet — открытый текст, SSH — шифрование.</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>Telnet — порт 23, открытый текст.</li>
@@ -1360,7 +1357,7 @@ ssh-copy-id user@server
 ssh user@server</code></pre>
     <h5>Безопасность</h5>
     <p class="warn-line"><b>Риск:</b> приватный ключ без парольной фразы — при краже даёт полный доступ. Права 600 обязательны.</p>
-    <p class="ok-line"><b>Запомнить:</b> ssh-keygen — генерация, ssh-copy-id — копирование, ssh-add — в агент. Приватный ключ — 600, публичный — 644.</p>
+    <p class="ok-line"><b>Запомнить:</b> ssh-keygen — генерация, ssh-copy-id — копирование, ssh-add — в агент.</p>
     <h5>Что запомнить</h5>
     <ul>
       <li>ssh-keygen — генерация.</li>
@@ -1390,15 +1387,11 @@ ssh user@server</code></pre>
       <li>Использует SSH как транспорт (шифрование и аутентификация SSH).</li>
       <li>Не путать с FTP over SSH (это туннель FTP).</li>
     </ul>
-    <h5>SCP</h5>
+    <h5>SCP и FTPS</h5>
     <ul>
-      <li>Упрощённая передача файлов по SSH.</li>
-      <li>Устаревает в пользу SFTP.</li>
-    </ul>
-    <h5>FTPS</h5>
-    <ul>
-      <li>FTP поверх TLS.</li>
-      <li>Не путать с SFTP.</li>
+      <li><b>SCP</b> — упрощённая передача файлов по SSH.</li>
+      <li><b>FTPS</b> — FTP поверх TLS.</li>
+      <li><b>FTP</b> — открытый текст, устарел.</li>
     </ul>
     <h5>Сравнение</h5>
     <pre><code>SSH   — удалённый доступ, туннели
@@ -1407,7 +1400,7 @@ SCP   — упрощённые файлы по SSH
 FTPS  — FTP + TLS
 FTP   — открытый текст (устарел)</code></pre>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> FTP и Telnet — открытый текст. SFTP/SCP/FTPS — шифрованы. Использовать только шифрованные.</p>
+    <p class="warn-line"><b>Риск:</b> FTP и Telnet — открытый текст. SFTP/SCP/FTPS — шифрованы.</p>
     <p class="ok-line"><b>Запомнить:</b> SFTP = файлы поверх SSH. FTPS = FTP поверх TLS. Это разные протоколы.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1526,8 +1519,8 @@ Access-Control-Allow-Methods: GET, POST, OPTIONS</code></pre>
     </ul>
     <h5>Другие</h5>
     <ul>
-      <li><b>PostgreSQL</b> — open-source, мощная, RLS (Row-Level Security).</li>
-      <li><b>SQLite</b> — встраиваемая, без сервера.</li>
+      <li><b>PostgreSQL</b> — open-source, RLS (Row-Level Security).</li>
+      <li><b>SQLite</b> — встраиваемая.</li>
       <li><b>MongoDB</b> — NoSQL документная.</li>
       <li><b>MSSQL</b> — Microsoft, интеграция с AD.</li>
     </ul>
@@ -1554,16 +1547,9 @@ Access-Control-Allow-Methods: GET, POST, OPTIONS</code></pre>
     <p><b>Определение.</b> СУБД — комплекс программ, обеспечивающий создание, хранение, изменение и безопасный доступ к данным.</p>
     <h5>Функции</h5>
     <ul>
-      <li><b>Хранение</b> данных на диске (файлы, страницы, индексы).</li>
+      <li><b>Хранение</b> данных на диске.</li>
       <li><b>Целостность</b> — ограничения (PRIMARY KEY, FOREIGN KEY, CHECK, UNIQUE).</li>
-      <li><b>Транзакции</b> — ACID:
-        <ul>
-          <li><b>A</b>tomicity — всё или ничего.</li>
-          <li><b>C</b>onsistency — переход из одного согласованного состояния в другое.</li>
-          <li><b>I</b>solation — изоляция транзакций.</li>
-          <li><b>D</b>urability — сохранность после сбоя.</li>
-        </ul>
-      </li>
+      <li><b>Транзакции</b> — ACID: Atomicity, Consistency, Isolation, Durability.</li>
       <li><b>Разграничение прав</b> — пользователи, роли, привилегии.</li>
       <li><b>Восстановление</b> — журналы (WAL, redo/undo), бэкапы.</li>
       <li><b>Конкурентный доступ</b> — блокировки, MVCC.</li>
@@ -1578,7 +1564,7 @@ Access-Control-Allow-Methods: GET, POST, OPTIONS</code></pre>
       <li>Подсистема хранения (страницы, файлы).</li>
     </ul>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> без разграничения прав и аудита — компрометация всей БД. Приложение под root — катастрофа при SQLi.</p>
+    <p class="warn-line"><b>Риск:</b> без разграничения прав и аудита — компрометация всей БД.</p>
     <p class="ok-line"><b>Запомнить:</b> СУБД — это не только хранение. Это ACID, права, восстановление, конкурентность.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1599,10 +1585,10 @@ Access-Control-Allow-Methods: GET, POST, OPTIONS</code></pre>
     <p><b>Определение.</b> Безопасность БД — комплекс мер по защите данных от несанкционированного доступа, изменения и утечки.</p>
     <h5>Меры</h5>
     <ul>
-      <li><b>Минимальные привилегии</b>: отдельный пользователь для приложения (только SELECT/INSERT/UPDATE на нужные таблицы), отдельный для админа, отдельный для чтения.</li>
-      <li><b>Шифрование</b>: at rest (TDE, файловая система) и in transit (TLS).</li>
-      <li><b>Аудит</b>: журналирование запросов, логирование ошибок, мониторинг.</li>
-      <li><b>Бэкапы</b>: регулярные, с проверкой восстановления, offsite.</li>
+      <li><b>Минимальные привилегии</b>: отдельный пользователь для приложения, отдельный для админа.</li>
+      <li><b>Шифрование</b>: at rest (TDE) и in transit (TLS).</li>
+      <li><b>Аудит</b>: журналирование запросов, логирование ошибок.</li>
+      <li><b>Бэкапы</b>: регулярные, с проверкой восстановления.</li>
       <li><b>Защита от SQLi</b>: параметризация, WAF.</li>
       <li><b>Сегментация сети</b>: БД не должна быть доступна из интернета.</li>
       <li><b>Обновления</b>: патчи СУБД.</li>
@@ -1613,7 +1599,7 @@ Access-Control-Allow-Methods: GET, POST, OPTIONS</code></pre>
 GRANT SELECT, INSERT, UPDATE ON app_db.* TO 'app'@'10.0.0.5';
 -- никаких GRANT ALL, никакого root</code></pre>
     <h5>Безопасность</h5>
-    <p class="warn-line"><b>Риск:</b> root для приложения — при SQLi полный контроль. Открытый порт 3306 в интернет — брутфорс и утечка. Без бэкапов — потеря данных.</p>
+    <p class="warn-line"><b>Риск:</b> root для приложения — при SQLi полный контроль. Открытый порт 3306 в интернет — брутфорс.</p>
     <p class="ok-line"><b>Запомнить:</b> отдельный пользователь, минимальные права, шифрование, аудит, бэкапы, сегментация.</p>
     <h5>Что запомнить</h5>
     <ul>
@@ -1638,9 +1624,9 @@ GRANT SELECT, INSERT, UPDATE ON app_db.* TO 'app'@'10.0.0.5';
       <li><code>SELECT col1, col2 FROM table</code> — выборка столбцов.</li>
       <li><code>WHERE condition</code> — фильтрация строк.</li>
       <li><code>ORDER BY col ASC|DESC</code> — сортировка.</li>
-      <li><code>GROUP BY col</code> — группировка (для агрегатов).</li>
+      <li><code>GROUP BY col</code> — группировка.</li>
       <li><code>JOIN ... ON ...</code> — соединение таблиц.</li>
-      <li><code>LIMIT n</code> — ограничение количества строк.</li>
+      <li><code>LIMIT n</code> — ограничение строк.</li>
       <li><code>HAVING</code> — фильтр после группировки.</li>
       <li><code>DISTINCT</code> — уникальные значения.</li>
     </ul>
@@ -1731,7 +1717,7 @@ $stmt->execute([$_GET['name']]);</code></pre>
     <h5>Дополнительные меры</h5>
     <ul>
       <li><b>Хранимые процедуры</b> с параметрами.</li>
-      <li><b>ORM</b> (SQLAlchemy, Hibernate, Entity Framework) — как правило, использует параметризацию.</li>
+      <li><b>ORM</b> (SQLAlchemy, Hibernate) — как правило, использует параметризацию.</li>
       <li><b>Валидация</b> — whitelist типов, длин, форматов.</li>
       <li><b>Минимальные права СУБД</b> — ограничить ущерб.</li>
       <li><b>WAF</b> — дополнительный слой, не замена.</li>
@@ -3034,7 +3020,7 @@ GET /profile/456      → профиль чужого пользователя</
 ];
 
 /* ============================================================
-   ПЕРЕМЕШИВАНИЕ
+   ПЕРЕМЕШИВАНИЕ И СОСТОЯНИЕ
    ============================================================ */
 function shuffle(arr){
   const a = arr.slice();
@@ -3045,7 +3031,7 @@ function shuffle(arr){
   return a;
 }
 
-const STORAGE_KEY = 'websec_exam_v7';
+const STORAGE_KEY = 'websec_exam_v8';
 
 const S = {
   mode: 'test',
@@ -3062,6 +3048,7 @@ const S = {
   timerId: null,
   openTheories: {},
   shuffledOptions: {},
+  questionOrder: {},
   theme: 'auto'
 };
 
@@ -3084,7 +3071,8 @@ function save(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       answers: S.answers, checked: S.checked, filter: S.filter,
       cardIdx: S.cardIdx, mode: S.mode, openTheories: S.openTheories,
-      theme: S.theme, shuffledOptions: S.shuffledOptions
+      theme: S.theme, shuffledOptions: S.shuffledOptions,
+      questionOrder: S.questionOrder
     }));
   }catch(e){}
 }
@@ -3099,6 +3087,7 @@ function load(){
     if(typeof d.cardIdx === 'number') S.cardIdx = d.cardIdx;
     if(d.openTheories) S.openTheories = d.openTheories;
     if(d.shuffledOptions) S.shuffledOptions = d.shuffledOptions;
+    if(d.questionOrder) S.questionOrder = d.questionOrder;
     if(d.theme) S.theme = d.theme;
   }catch(e){}
 }
@@ -3135,14 +3124,24 @@ totalEl.textContent = QUESTIONS.length;
 function fmtTime(sec){ sec = Math.max(0, Math.floor(sec)); return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }
 
 /* ============================================================
-   ВИДИМЫЕ ИНДЕКСЫ
+   ВИДИМЫЕ ИНДЕКСЫ С ПЕРЕМЕШИВАНИЕМ ПОРЯДКА ВОПРОСОВ
    ============================================================ */
 function visibleTestIndexes(){
-  return QUESTIONS.map((_,i) => i).filter(i => {
+  let idxs = QUESTIONS.map((_,i) => i).filter(i => {
     if(S.filter !== 'all' && QUESTIONS[i].b !== Number(S.filter)) return false;
     if(S.onlyWrong && !(S.checked[i] && !isCorrectChoice(i, S.answers[i]))) return false;
     return true;
   });
+  // Перемешиваем порядок вопросов внутри блока
+  if(!S.questionOrder) S.questionOrder = {};
+  const key = S.filter + '|' + (S.onlyWrong ? 'w' : 'a');
+  if(!S.questionOrder[key]){
+    S.questionOrder[key] = shuffle(idxs);
+  }
+  const saved = S.questionOrder[key].filter(i => idxs.includes(i));
+  idxs.forEach(i => { if(!saved.includes(i)) saved.push(i); });
+  S.questionOrder[key] = saved;
+  return saved;
 }
 function visibleCardIndexes(){
   return QUESTIONS.map((_,i) => i).filter(i => S.filter === 'all' || QUESTIONS[i].b === Number(S.filter));
@@ -3162,7 +3161,8 @@ function renderTest(){
   quizEl.classList.remove('hidden'); cardsEl.classList.add('hidden'); resultEl.classList.add('hidden');
   controls.classList.remove('hidden'); bottomBar.classList.remove('show');
   $('checkAll').classList.remove('hidden'); $('onlyWrong').classList.remove('hidden');
-  $('resetAll').classList.remove('hidden'); $('filter').classList.remove('hidden');
+  $('resetAll').classList.remove('hidden'); $('reshuffle').classList.remove('hidden');
+  $('filter').classList.remove('hidden');
 
   const idxs = visibleTestIndexes();
   quizEl.innerHTML = '';
@@ -3255,7 +3255,8 @@ function renderCards(){
   quizEl.classList.add('hidden'); cardsEl.classList.remove('hidden'); resultEl.classList.add('hidden');
   controls.classList.remove('hidden'); $('filter').classList.remove('hidden');
   $('checkAll').classList.add('hidden'); $('onlyWrong').classList.add('hidden');
-  $('resetAll').classList.add('hidden'); bottomBar.classList.add('show');
+  $('resetAll').classList.add('hidden'); $('reshuffle').classList.add('hidden');
+  bottomBar.classList.add('show');
 
   const idxs = visibleCardIndexes();
   if(!idxs.length){ cardsEl.innerHTML = '<div class="card">Нет карточек по выбранному фильтру.</div>'; return; }
@@ -3331,7 +3332,8 @@ function updateTimerDisplay(){ timerEl.textContent = fmtTime(S.examRemaining); t
 function renderExam(){
   quizEl.classList.remove('hidden'); cardsEl.classList.add('hidden'); controls.classList.remove('hidden');
   bottomBar.classList.remove('show'); $('filter').classList.add('hidden');
-  $('checkAll').classList.add('hidden'); $('onlyWrong').classList.add('hidden'); $('resetAll').classList.add('hidden');
+  $('checkAll').classList.add('hidden'); $('onlyWrong').classList.add('hidden');
+  $('resetAll').classList.add('hidden'); $('reshuffle').classList.add('hidden');
 
   quizEl.innerHTML = '';
   currentExamIndexes().forEach((i,pos) => {
@@ -3447,6 +3449,7 @@ function renderExamIdle(){
   controls.classList.remove('hidden'); bottomBar.classList.remove('show');
   $('filter').classList.add('hidden'); $('checkAll').classList.add('hidden');
   $('onlyWrong').classList.add('hidden'); $('resetAll').classList.remove('hidden');
+  $('reshuffle').classList.add('hidden');
   timerEl.textContent = fmtTime(S.examDuration); timerStat.classList.remove('danger');
   quizEl.innerHTML = `
     <div class="card" style="text-align:center;padding:36px 18px">
@@ -3537,6 +3540,8 @@ function renderBlockStats(){
       S.filter = String(row.dataset.block);
       S.onlyWrong = false;
       S.cardIdx = 0;
+      S.questionOrder = {};
+      S.shuffledOptions = {};
       const sel = $('filter');
       if(sel) sel.value = S.filter;
       save();
@@ -3576,6 +3581,8 @@ $('resetAll').addEventListener('click', () => {
   const idxs = visibleTestIndexes();
   idxs.forEach(i => { S.answers[i] = null; S.checked[i] = false; delete S.openTheories[i]; });
   S.onlyWrong = false;
+  S.questionOrder = {};
+  S.shuffledOptions = {};
   resultEl.classList.add('hidden');
   save();
   if(S.mode === 'test') renderTest();
@@ -3583,9 +3590,18 @@ $('resetAll').addEventListener('click', () => {
   else { renderExamIdle(); timerEl.textContent = fmtTime(S.examDuration); }
 });
 
+$('reshuffle').addEventListener('click', () => {
+  S.questionOrder = {};
+  S.shuffledOptions = {};
+  save();
+  if(S.mode === 'test') renderTest();
+});
+
 $('filter').addEventListener('change', e => {
   S.filter = e.target.value;
   S.onlyWrong = false; S.cardIdx = 0; S.cardFlipped = false;
+  S.questionOrder = {};
+  S.shuffledOptions = {};
   resultEl.classList.add('hidden');
   save();
   if(S.mode === 'test') renderTest();
